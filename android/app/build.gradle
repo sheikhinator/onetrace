@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.onetrace'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'app.onetrace'
+        minSdk 24
+        targetSdk 34
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int
+        versionName "1.0." + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+    signingConfigs {
+        release {
+            def ks = System.getenv('OT_KEYSTORE')
+            storeFile ks ? file(ks) : file("${rootDir}/debug.keystore")
+            storePassword System.getenv('OT_KEYSTORE_PASS') ?: 'android'
+            keyAlias System.getenv('OT_KEY_ALIAS') ?: 'onetrace'
+            keyPassword System.getenv('OT_KEYSTORE_PASS') ?: 'android'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies { implementation 'androidx.webkit:webkit:1.11.0' }
