@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Onetrace</title>
+<meta name="theme-color" content="#0a0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Onetrace">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a0d12;--card:#13171e;--soft:#20262f;--ink:#e9edf3;--mut:#99a3b2;--line:#252c37;--hd:#0f1d3d;--pri:#6f95f0;--priB:#2a4a9e;--pri2:#162544;--ok:#4cc59a;--warn:#f0b34d;--bad:#ff7b72;--c0:#6f95f0;--c1:#a9b3c2;--c2:#4cc0d1;--c3:#a58cf0;--c4:#f0a35a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+h2{font-size:20px;line-height:1.2;font-weight:800}
+h3{font-size:16px;font-weight:700}
+small,.mut{color:var(--mut)}
+svg.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.card>h3,.card>header{margin-bottom:12px}
+.card header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.pri{background:var(--priB);border-color:var(--priB);color:#fff}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.sel,.inp{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;width:100%}
+label.f{display:grid;gap:4px;font-size:14px;font-weight:600;color:var(--mut)}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap;background:var(--soft);color:var(--mut)}
+.b-approved{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.b-submitted{background:var(--pri2);color:var(--pri)}
+.b-draft{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.stack-gap>*+*{margin-top:14px}
+/* sign in */
+.login{min-height:100%;display:grid;grid-template-rows:auto 1fr}
+.lhero{background:var(--hd);color:#fff;padding:calc(40px + env(safe-area-inset-top,0px)) max(20px,6vw) 44px;position:relative;overflow:hidden}
+.lhero .in{max-width:560px;margin:auto;position:relative}
+.lhero p{color:#c3cfdd;margin-top:10px;font-size:17px;max-width:30em}
+.lhero svg.bg{position:absolute;right:-60px;top:-30px;width:340px;height:340px;opacity:.16}
+.lbody{padding:22px max(16px,5vw) 40px}
+.lbody .in{max-width:560px;margin:auto}
+.lbody h2{font-size:15px;color:var(--mut);margin:20px 0 8px;font-weight:700}
+.acct{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px;min-height:60px}
+.acct b{display:block;font-size:16px}.acct small{font-size:13px}
+.av{width:40px;height:40px;border-radius:12px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:800;font-size:15px;flex:none}
+.av.m{background:var(--hd);color:#fff}
+/* shell */
+.top{background:var(--hd);color:#fff;position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top,0px)}
+.top .in{max-width:1120px;margin:auto;display:flex;align-items:center;gap:10px;padding:8px max(16px,4vw)}
+.ttl{flex:1}.ttl b{display:block;font-size:17px;line-height:1.2}.ttl small{color:#b8c5d5;font-size:13px}
+.sync{display:flex;align-items:center;gap:6px;font-size:13px;background:#ffffff1c;border:0;color:#fff;border-radius:99px;padding:6px 11px;white-space:nowrap;min-height:34px}
+.sync i{width:8px;height:8px;border-radius:50%;background:#62d6a8}
+.sync.wait i{background:#f0b34d}
+.ib{background:none;border:0;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:inherit}
+.ib:hover{background:#ffffff1c}
+.main{max-width:1120px;margin:auto;padding:16px max(16px,4vw) calc(100px + env(safe-area-inset-bottom,0px))}
+.narrow{max-width:580px;margin-inline:auto}
+.bot{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.bot button{flex:1;max-width:130px;background:none;border:0;padding:8px 2px 9px;display:grid;justify-items:center;gap:2px;font-size:12px;color:var(--mut);position:relative;min-height:58px}
+.bot button[aria-current=page]{color:var(--pri);font-weight:800}
+.bot em{position:absolute;top:3px;left:calc(50% + 6px);background:var(--bad);color:#fff;font-style:normal;font-size:11px;border-radius:99px;padding:0 6px;line-height:18px}
+/* staff today */
+.hero{display:flex;gap:16px;align-items:center;background:var(--hd);color:#fff;border-radius:20px;padding:18px}
+.hero small{color:#b8c5d5}.hero .big{font-size:30px;font-weight:800;line-height:1.1}
+.ring{width:96px;height:96px;flex:none}
+.ring circle{fill:none;stroke-width:10}
+.banner{border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--warn) 14%,var(--card));border:1px solid color-mix(in srgb,var(--warn) 40%,transparent);font-size:15px}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.ph{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.ph b{display:block;font-size:16px;line-height:1.25}.ph small{font-size:13px}
+.pm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0;font-size:13px;color:var(--mut)}
+.pm span{background:var(--soft);border-radius:10px;padding:6px 8px}
+.pm b{display:block;color:var(--ink);font-size:17px}
+.step{display:flex;gap:8px;align-items:center}
+.step button{width:52px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);font-size:24px;font-weight:700;flex:none}
+.step input{height:48px;text-align:center;font-size:20px;font-weight:800;border-radius:12px;border:1px solid var(--line);background:var(--card);flex:1;width:100%}
+.step input:disabled{opacity:.7}
+.flag{font-size:13px;margin-top:6px}
+.actions{display:flex;gap:10px;position:sticky;bottom:calc(66px + env(safe-area-inset-bottom,0px));padding:10px 0;background:linear-gradient(transparent,var(--bg) 30%)}
+.actions .btn{flex:1}
+/* manager */
+.bar1{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar1 .seg{flex:1 1 300px}
+.bar1 .sel{flex:1 1 150px;width:auto}
+.seg{display:flex;background:var(--soft);border-radius:13px;padding:4px;gap:2px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;min-height:40px;font-weight:700;font-size:14px;color:var(--mut);padding:0 8px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px #0002}
+.find{font-size:clamp(20px,3.6vw,28px);line-height:1.2;font-weight:800;margin:6px 0 14px;max-width:46em}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.kpi small{font-size:13px;font-weight:600}
+.kpi b{display:block;font-size:26px;font-weight:800;line-height:1.15;margin:2px 0}
+.kpi span{font-size:13px;font-weight:700}
+.dg{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.dg{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}.dg .w{grid-column:1/-1}}
+.chart{width:100%;display:block}
+.chart text{font-size:12px;fill:var(--mut);font-family:inherit}
+.bars{display:grid;gap:10px}
+.br{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px}
+.br>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br>b{text-align:right;font-size:14px}
+.tr{height:14px;background:var(--soft);border-radius:99px;position:relative;overflow:hidden}
+.tr i{display:block;height:100%;border-radius:99px}
+.tr::after{content:"";position:absolute;top:-2px;bottom:-2px;left:76.9%;border-left:2px solid var(--ink);opacity:.45}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.donut{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donut svg{width:150px;height:150px;flex:none}
+.donut ul{list-style:none;margin:0;padding:0;flex:1 1 160px;display:grid;gap:6px;font-size:14px}
+.donut li{display:flex;justify-content:space-between;gap:8px}
+.donut li i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.lb{display:grid;gap:8px}
+.lr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.lr .n{width:28px;height:28px;border-radius:9px;background:var(--soft);display:grid;place-items:center;font-weight:800;font-size:13px}
+.lr b{display:block}.lr small{font-size:13px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--mut);font-weight:700;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 6px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.heat{display:grid;gap:3px;font-size:13px}
+.heat div{border-radius:6px;padding:7px 4px;text-align:center;font-weight:700}
+.heat .h{background:none;color:var(--mut);font-weight:600;padding:4px 2px}
+.heat .rh{text-align:left;background:none;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quad text{font-size:12px}
+.list{display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;width:100%;text-align:left}
+.row .grow{flex:1}.row b{display:block}.row small{font-size:13px}
+.mini{height:8px;background:var(--soft);border-radius:99px;margin-top:6px;overflow:hidden}.mini i{display:block;height:100%;border-radius:99px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 14px;min-height:38px;font-weight:700;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tg{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px;gap:8px;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.tg input{height:40px;text-align:center;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:16px;font-weight:700;width:100%}
+.tg.h{font-size:13px;color:var(--mut);font-weight:700;border:0}
+.flow{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:14px 0;text-align:center;font-size:13px}
+.flow div{flex:1;background:var(--soft);border-radius:14px;padding:12px 6px}
+.flow b{display:block;font-size:14px}
+code{font-size:13px;background:var(--soft);border-radius:6px;padding:2px 6px;overflow-wrap:anywhere}
+/* sheet */
+.scrim{position:fixed;inset:0;background:#0b111a99;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:22px}}
+.sheet>header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.dots{display:flex;gap:14px;justify-content:center;margin:18px 0}
+.dots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--mut)}
+.dots i.on{background:var(--pri);border-color:var(--pri)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:auto}
+.pad button{height:62px;border-radius:16px;border:0;background:var(--card);font-size:24px;font-weight:700}
+.pad button.x{background:none}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:15px;font-weight:600;z-index:30;max-width:calc(100% - 32px);box-shadow:0 6px 20px #0004}
+.toast[hidden]{display:none}
+.grid2{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;border-bottom:1px solid var(--line)}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack td.n{text-align:start}}
+
+.dots i.opt:not(.on){opacity:.35}
+.pad .ok{background:var(--priB);color:#fff}
+.cp{display:flex;gap:8px;align-items:center;margin:6px 0;flex-wrap:wrap}.cp code{flex:1 1 200px;background:var(--soft);border-radius:10px;padding:8px 10px;font-size:12px;word-break:break-all}
+ol.steps{margin:0;padding-left:20px;display:grid;gap:10px}
+.boot{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;color:var(--mut)}
+.badge.off{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div id="app"><div class="boot"><p>Loading Onetrace…</p></div></div>
+<div id="sheetHost"></div>
+<div class="toast" id="toast" hidden></div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script>
+{
+/* ---------- basics ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=n=>Math.round(n).toLocaleString('en-PK');
+const lac=n=>n>=1e7?(n/1e7).toFixed(2)+' cr':n>=1e5?(n/1e5).toFixed(1)+' lac':num(n);
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const tone=p=>p>=100?'ok':p>=85?'warn':'bad';
+const toneVar=p=>`var(--${tone(p)})`;
+const kDay=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Karachi'})}catch(e){const x=new Date(Date.now()+5*36e5);return x.toISOString().slice(0,10)}};
+const D=(()=>{const [y,m,d]=kDay().split('-').map(Number);return new Date(y,m-1,d)})();
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const TODAY=dkey(D);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const days=[];
+for(let d=new Date(D.getFullYear(),0,1);dkey(d)<=TODAY;d.setDate(d.getDate()+1))days.push({k:dkey(d),m:d.getMonth(),w:d.getDay(),dd:d.getDate()});
+const TI=days.length-1, CM=D.getMonth(), DIM=new Date(D.getFullYear(),CM+1,0).getDate();
+const prettyDay=i=>{const x=days[i];return WD[x.w]+' '+x.dd+' '+MON[x.m]};
+const R=(a,b,c)=>{const x=Math.sin(a*12.9898+b*78.233+c*37.719+a*b*.0137+c*a*.0071)*43758.5453;return x-Math.floor(x)};
+const SEASON=[.95,.97,1.16,1.06,.97,1,1.02,.98,1,1.04,1.18,1.12];
+const IC={
+home:'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
+box:'M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8',
+chart:'M4 20V11M10 20V5M16 20v-6M21 20H3',
+flask:'M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 14h9',
+user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c1-4 4-6 8-6s7 2 8 6',
+users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21c.8-3.5 3.5-5.5 7-5.5s6.2 2 7 5.5M16 3.5a4 4 0 0 1 0 7.5M18 15.5c2 .6 3.4 2.4 4 5.5',
+check:'M20 6L9 17l-5-5',
+sliders:'M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0M14 4v4M8 10v4M16 16v4',
+out:'M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 8l-4 4 4 4M6 12h10',
+dl:'M12 3v12M7 10l5 5 5-5M4 21h16',
+x:'M6 6l12 12M18 6L6 18',
+plus:'M12 5v14M5 12h14',
+lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
+cloud:'M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z',
+watch:'M9 2h6l1 4H8zM8 18h8l-1 4H9zM7 6h10v12H7zM12 9v3l2 1',
+phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2'};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const MARK=c=>`<circle cx="20" cy="20.5" r="13.1" fill="none" stroke="${c}" stroke-width="2.6"/><path d="M20 9.8l9.2 16.6H10.8z" fill="none" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/><path d="M20 13.7v12.7" stroke="${c}" stroke-width="1.7" stroke-linecap="round"/>`;
+const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-label="Onetrace logo"><defs><linearGradient id="lb${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161c29"/><stop offset="1" stop-color="#080b12"/></linearGradient><linearGradient id="lr${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f78d6"/><stop offset=".55" stop-color="#22408f"/><stop offset="1" stop-color="#132759"/></linearGradient></defs><rect width="40" height="40" rx="9" fill="url(#lb${s})"/><circle cx="20" cy="20.5" r="13.1" fill="none" stroke="url(#lr${s})" stroke-width="2.7"/><path d="M20 9.8l9.2 16.6H10.8z" fill="none" stroke="#eef2f8" stroke-width="2.3" stroke-linejoin="round"/><path d="M20 13.7v12.7" stroke="#dfe6f2" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+
+/* ---------- live data ---------- */
+const CATS=['Phones','Tablets','Wearables','TV & audio','Appliances'];
+const CC=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+let STORES=[];
+let MGR={id:'',name:'Your manager',role:'Manager'};
+let ME=null,TOK=null,SINCE=null;
+let S={products:[],staff:[],mgrs:[],logs:{}};
+const LOG={};   // 'staff|product' -> {dayIndex:[target,sysQty,sold]}
+const STAT={};  // staff -> {dayIndex:{st,at}}
+const DI={};days.forEach((d,i)=>DI[d.k]=i);
+const storeOf=id=>STORES.find(x=>x.id===id)||{id:id||'',name:id||'No store',city:''};
+const sName=id=>{const s=storeOf(id);return s.city?s.name+', '+s.city:s.name};
+const prod=id=>S.products.find(p=>p.id===id);
+const staff=id=>S.staff.find(s=>s.id===id)||S.mgrs.find(s=>s.id===id);
+const counted=(sid,di)=>{const x=STAT[sid]&&STAT[sid][di];return !!x&&(x.st==='submitted'||x.st==='approved')};
+function base(s,p,di){const r=LOG[s.id+'|'+p.id];const x=r&&r[di];return x?{t:x[0],s:x[1],u:counted(s.id,di)?x[2]:0}:{t:0,s:0,u:0}}
+function todayT(s,p){const r=LOG[s.id+'|'+p.id];const x=r&&r[TI];if(x)return {t:x[0],s:x[1]};const a=s.tg[p.id]||{t:0,q:0};return {t:a.t,s:a.q}}
+function val(s,p,di){
+ if(di!==TI)return base(s,p,di);
+ const tt=todayT(s,p),lg=S.logs[s.id];
+ const on=lg&&(lg.st==='submitted'||lg.st==='approved');
+ return {t:tt.t,s:tt.s,u:on?(+lg.q[p.id]||0):0};
+}
+function mkStaff(x){return {id:x.id,name:x.name,role:x.role,store:x.store,active:x.active,since:x.since,mustChange:x.mustChange,prods:x.prods.map(a=>a.p),tg:Object.fromEntries(x.prods.map(a=>[a.p,{t:a.t,q:a.q}]))}}
+function applyBoot(b){
+ STORES=b.stores;
+ S.products=b.products.map(p=>({id:p.id,name:p.name,c:p.c,price:+p.price,t:p.t,active:p.active}));
+ const all=b.staff.map(mkStaff);
+ S.staff=all.filter(x=>x.role==='promoter');S.mgrs=all.filter(x=>x.role==='manager');
+ ME=mkStaff(b.me);
+ if(ME.role==='manager'){MGR={id:ME.id,name:ME.name,role:'Manager'};if(!S.mgrs.find(x=>x.id===ME.id))S.mgrs.push(ME)}
+ else if(!S.staff.find(x=>x.id===ME.id))S.staff=[ME];
+ if(!STORES.find(x=>x.id===TS)&&STORES[0])TS=STORES[0].id;
+}
+function applySync(r){
+ for(const [sid,pid,day,t,q,u] of r.rows){const di=DI[day];if(di===undefined)continue;const k=sid+'|'+pid;(LOG[k]||(LOG[k]={}))[di]=[t,q,u]}
+ for(const [sid,day,st,at] of r.st){const di=DI[day];if(di===undefined)continue;(STAT[sid]||(STAT[sid]={}))[di]={st,at}}
+ buildToday();
+}
+function buildToday(){
+ for(const s of S.staff){
+  const x=STAT[s.id]&&STAT[s.id][TI];
+  const q={};for(const pid of s.prods){const r=LOG[s.id+'|'+pid];if(r&&r[TI])q[pid]=r[TI][2]}
+  const lg={st:x?x.st:'none',q,at:x&&x.at?Date.parse(x.at):null};
+  lg.back=lg.st==='draft'&&!!lg.at;
+  if(ME&&s.id===ME.id){const d=localDraft();if(d&&lg.st!=='approved'){lg.q=d.q;if(lg.st!=='draft')lg.st='draft';lg.dirty=true}}
+  S.logs[s.id]=lg;
+ }
+}
+/* this phone's unsent numbers */
+const dKey=()=>'ot-draft-'+(ME&&ME.id);
+function localDraft(){try{const d=JSON.parse(localStorage.getItem(dKey())||'null');return d&&d.day===TODAY?d:null}catch(e){return null}}
+function saveLocal(){const lg=ME&&S.logs[ME.id];if(!lg)return;try{localStorage.setItem(dKey(),JSON.stringify({day:TODAY,q:lg.q}))}catch(e){}}
+function clearLocal(){try{localStorage.removeItem(dKey())}catch(e){}}
+
+/* ---------- connection ---------- */
+const CFG=(()=>{const c=window.OT_CONFIG||{};let u=c.url,k=c.key;
+ try{const qs=new URLSearchParams(location.search);if(qs.get('db')&&qs.get('key')){localStorage.setItem('ot-cfg',JSON.stringify({url:qs.get('db'),key:qs.get('key')}));history.replaceState(null,'',location.pathname)}}catch(e){}
+ if(!u||!k){try{const s=JSON.parse(localStorage.getItem('ot-cfg')||'null');if(s){u=s.url;k=s.key}}catch(e){}}
+ return u&&k?{url:String(u).replace(/\/+$/,''),key:k}:null})();
+let sb=null,ch=null,LIVE=false,ONLINE=navigator.onLine;
+function client(){if(!sb&&CFG&&window.supabase)sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});return sb}
+async function api(fn,args){
+ const c=client();if(!c)throw new Error('The app is not connected to its database yet.');
+ let r;try{r=await c.rpc(fn,args)}catch(e){throw new Error('No connection. Check your signal and try again.')}
+ if(r.error){const m=r.error.message||'';if(m.includes('signed_out')){signOut(true);throw new Error('You were signed out. Please sign in again.')}
+  if(m.includes('not_manager'))throw new Error('Only a manager can do that.');
+  if(/Failed to fetch|NetworkError|Load failed/i.test(m))throw new Error('No connection. Check your signal and try again.');
+  throw new Error(m)}
+ return r.data;
+}
+function ping(){try{ch&&ch.send({type:'broadcast',event:'chg',payload:{}})}catch(e){}}
+function notify(event,extra){if(!CFG||!TOK)return;fetch(CFG.url+'/functions/v1/push',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key,Authorization:'Bearer '+CFG.key},body:JSON.stringify(Object.assign({token:TOK,event},extra||{}))}).catch(()=>{})}
+function live(){
+ const c=client();if(!c||ch)return;
+ try{ch=c.channel('onetrace',{config:{broadcast:{self:false}}}).on('broadcast',{event:'chg'},()=>syncSoon(300)).subscribe(st=>{LIVE=st==='SUBSCRIBED';updLive()})}catch(e){}
+}
+function updLive(){const b=document.querySelector('.sync');if(!b||who!=='mgr')return;b.classList.toggle('wait',!(ONLINE&&LIVE));b.lastChild.textContent=ONLINE?(LIVE?'Live':'Updating'):'Offline'}
+let syT=null,syBusy=false;
+function syncSoon(ms){clearTimeout(syT);syT=setTimeout(()=>sync(false).catch(()=>{}),ms||0)}
+async function sync(full){
+ if(!TOK||syBusy)return;syBusy=true;
+ try{
+  const r=await api('ot_sync',{p_token:TOK,p_since:full?null:SINCE});
+  if(r.today&&r.today!==TODAY){location.reload();return}
+  applySync(r);SINCE=new Date(Date.parse(r.now)-8000).toISOString();cacheSave(r,full);
+  if(!PICK&&!host.innerHTML&&!busyTyping())render();else if(who)refreshBadges();
+ }finally{syBusy=false}
+}
+function busyTyping(){const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='SELECT')}
+function refreshBadges(){const pend=S.staff.filter(x=>S.logs[x.id]?.st==='submitted').length;const e=document.querySelector('[data-t=appr]');if(e){let m=e.querySelector('em');if(pend){if(!m){m=document.createElement('em');e.appendChild(m)}m.textContent=pend}else if(m)m.remove()}}
+/* keep a copy of the year's figures on this device so the app opens fast */
+const cKey=()=>'ot-cache-'+(ME&&ME.id);
+let CROWS=null;
+function cacheLoad(){try{const c=JSON.parse(localStorage.getItem(cKey())||'null');if(c&&c.year===days[0].k){CROWS=c;applySync(c);SINCE=c.since;return true}}catch(e){}return false}
+function cacheSave(r,full){
+ try{if(full||!CROWS)CROWS={year:days[0].k,rows:[],st:[]};
+  CROWS.rows.push(...r.rows);CROWS.st.push(...r.st);CROWS.since=SINCE;
+  if(CROWS.rows.length>60000){CROWS=null;localStorage.removeItem(cKey());return}
+  localStorage.setItem(cKey(),JSON.stringify(CROWS))}catch(e){try{localStorage.removeItem(cKey())}catch(_){};CROWS=null}
+}
+async function bootData(){
+ const b=await api('ot_boot',{p_token:TOK});
+ if(b.today&&b.today!==TODAY){location.reload();return}
+ applyBoot(b);
+ if(!cacheLoad())SINCE=null;
+ await sync(!SINCE);
+}
+function signOut(silent){
+ if(TOK&&!silent)api('ot_logout',{p_token:TOK}).catch(()=>{});
+ TOK=null;ME=null;who=null;tab='';SINCE=null;
+ try{localStorage.removeItem('ot-session')}catch(e){}
+ for(const k in LOG)delete LOG[k];for(const k in STAT)delete STAT[k];
+ S={products:[],staff:[],mgrs:[],logs:{}};
+ closeSheet();render();
+}
+
+/* ---------- aggregation ---------- */
+function agg(idx,fs,fc){
+ const A={u:0,t:0,v:0,s:0,st:{},sf:{},pr:{},ca:{}};
+ const add=(o,k,u,t,v,sy)=>{const r=o[k]||(o[k]={u:0,t:0,v:0,s:0});r.u+=u;r.t+=t;r.v+=v;r.s+=sy};
+ for(const s of S.staff){if(fs&&s.store!==fs)continue;
+  for(const pid of s.prods){const p=prod(pid);if(!p||(fc!==''&&p.c!==+fc))continue;
+   for(const di of idx){const x=val(s,p,di),v=x.u*p.price;
+    A.u+=x.u;A.t+=x.t;A.v+=v;A.s+=x.s;add(A.st,s.store,x.u,x.t,v,x.s);add(A.sf,s.id,x.u,x.t,v,x.s);add(A.pr,p.id,x.u,x.t,v,x.s);add(A.ca,p.c,x.u,x.t,v,x.s)}}}
+ return A;
+}
+/* per-key daily series: returns {key:[{u,t,v,s}...]} aligned to idx */
+function series(idx,fs,fc,keyFn){
+ const M={};
+ for(const s of S.staff){if(fs&&s.store!==fs)continue;
+  for(const pid of s.prods){const p=prod(pid);if(!p||(fc!==''&&p.c!==+fc))continue;const k=keyFn(s,p);
+   const arr=M[k]||(M[k]=idx.map(()=>({u:0,t:0,v:0,s:0})));
+   idx.forEach((di,j)=>{const x=val(s,p,di),r=arr[j];r.u+=x.u;r.t+=x.t;r.v+=x.u*p.price;r.s+=x.s})}}
+ return M;
+}
+const range=(a,b)=>{const r=[];for(let i=Math.max(0,a);i<=b;i++)r.push(i);return r};
+const mIdx=m=>days.map((d,i)=>d.m===m?i:-1).filter(i=>i>=0);
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const sd=a=>{const m=mean(a);return a.length>1?Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/(a.length-1)):0};
+function slope(a){const n=a.length;if(n<2)return 0;const mx=(n-1)/2,my=mean(a);let nu=0,de=0;a.forEach((y,i)=>{nu+=(i-mx)*(y-my);de+=(i-mx)**2});return nu/de}
+function periodDef(p){
+ if(p==='day')return {idx:[TI],prev:TI>0?[TI-1]:null,label:'Today',prevLabel:'yesterday',trend:range(TI-13,TI).map(i=>({l:days[i].dd+' '+MON[days[i].m],idx:[i]})),kind:'line'};
+ if(p==='mtd'){const idx=mIdx(CM),dd=D.getDate();const prev=CM>0?mIdx(CM-1).filter(i=>days[i].dd<=dd):null;
+  return {idx,prev,label:'Month to date',prevLabel:'same days last month',trend:idx.map(i=>({l:String(days[i].dd),idx:[i]})),kind:'line'}}
+ return {idx:range(0,TI),prev:null,label:'Year to date',prevLabel:'',trend:MON.map((m,i)=>({l:m,idx:mIdx(i)})),kind:'bar'};
+}
+
+/* ---------- state ---------- */
+let who=null,tab='',PER='mtd',FS='',FC='',LB='top',CF='',CQ='',TQ='',TS='',SETV='targets',ANP='mtd';
+let PICK=null,BUF='',DL;
+const T=$('#toast');let tT;
+function toast(m){T.textContent=m;T.hidden=false;clearTimeout(tT);tT=setTimeout(()=>T.hidden=true,3200)}
+
+/* ---------- sign in ---------- */
+function loginView(){
+ if(!CFG)return setupView();
+ const last=(()=>{try{return localStorage.getItem('ot-last-id')||''}catch(e){return ''}})();
+ return `<div class="login"><section class="lhero"><svg class="bg" viewBox="0 0 40 40">${MARK('#fff')}</svg><div class="in">${logo(64)}<h1 style="margin-top:18px">Onetrace</h1><p>Sign in with your employee ID and PIN to log or review today's sales.</p></div></section>
+ <section class="lbody"><div class="in stack-gap"><label class="f">Employee ID<input class="inp" id="lid" value="${esc(last)}" placeholder="For example EMP-1101" autocapitalize="characters" autocomplete="username" spellcheck="false"></label>
+ <button class="btn pri" style="width:100%" data-act="pick">Continue</button>
+ <p class="note">Your manager gives you your ID and first PIN. After 5 wrong PINs, the account waits 10 minutes.</p></div></section></div>`;
+}
+function setupView(){
+ return `<div class="login"><section class="lhero"><div class="in">${logo(64)}<h1 style="margin-top:18px">Onetrace</h1><p>Connect this app to your Onetrace database once. Your manager has these two values.</p></div></section>
+ <section class="lbody"><div class="in stack-gap"><label class="f">Project URL<input class="inp" id="cfu" placeholder="https://xxxx.supabase.co" autocapitalize="off" spellcheck="false"></label>
+ <label class="f">Public key<input class="inp" id="cfk" placeholder="Starts with eyJ or sb_publishable_" autocapitalize="off" spellcheck="false"></label>
+ <button class="btn pri" style="width:100%" data-act="savecfg">Connect</button></div></section></div>`;
+}
+const ini=n=>String(n||'').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+let PID='';
+function pinSheet(){
+ openSheet(`<header><h2>Enter PIN</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header>
+ <div style="text-align:center"><span class="av" style="margin:auto;width:56px;height:56px;font-size:18px">${ic('lock')}</span><h3 style="margin-top:8px">${esc(PID)}</h3></div>
+ <div class="dots" id="dots">${[0,1,2,3,4,5].map(i=>`<i class="${i<BUF.length?'on':''} ${i>3?'opt':''}"></i>`).join('')}</div>
+ <p id="pinMsg" class="note" style="text-align:center;min-height:20px;margin:0 0 10px"></p>
+ <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-act="key" data-k="${n}">${n}</button>`).join('')}<button class="x" data-act="key" data-k="del" aria-label="Delete">⌫</button><button data-act="key" data-k="0">0</button><button class="x ok" data-act="key" data-k="go" aria-label="Sign in">${ic('check')}</button></div>`);
+}
+let pinBusy=false;
+async function keyIn(k){
+ if(pinBusy)return;
+ if(k==='del')BUF=BUF.slice(0,-1);else if(k!=='go'&&BUF.length<6)BUF+=k;
+ document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i<BUF.length));
+ if(k!=='go'||BUF.length<4)return;
+ const m=$('#pinMsg');pinBusy=true;if(m)m.textContent='Checking…';
+ try{
+  const r=await api('ot_login',{p_id:PID,p_pin:BUF});BUF='';
+  if(r.error){const d=$('#dots');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');d.querySelectorAll('i').forEach(i=>i.classList.remove('on'))}if(m)m.textContent=r.error;return}
+  TOK=r.token;try{localStorage.setItem('ot-session',JSON.stringify({t:TOK,id:r.id,role:r.role}));localStorage.setItem('ot-last-id',r.id)}catch(e){}
+  if(m)m.textContent='Loading your data…';
+  await bootData();
+  who=ME.role==='manager'?'mgr':ME.id;tab=who==='mgr'?'dash':'today';closeSheet();render();live();
+  if(ME.mustChange)chpinSheet(true);else toast('Signed in.');
+ }catch(e){BUF='';document.querySelectorAll('#dots i').forEach(i=>i.classList.remove('on'));if(m)m.textContent=e.message}
+ finally{pinBusy=false}
+}
+
+/* ---------- shell ---------- */
+function shell(){
+ const isM=who==='mgr',s=isM?null:staff(who);
+ if(!isM&&!s){who=null;return loginView()}
+ const lg=s&&S.logs[s.id];
+ const pend=S.staff.filter(x=>S.logs[x.id]?.st==='submitted').length;
+ if(!isM&&!lg)return '<div class="boot"><p>Loading…</p></div>';
+ const tabs=isM?[['dash','Dashboard','chart'],['ana','Analysis','flask'],['appr','Approvals','check'],['team','Team','users'],['set','Setup','sliders']]
+  :[['today','Today','home'],['prods','Products','box'],['hist','History','chart'],['me','Profile','user']];
+ const titles={dash:'Dashboard',ana:'Analysis',appr:'Approvals',team:'Team',set:'Setup',today:'Today',prods:'My products',hist:'My history',me:'Profile'};
+ const sub=isM?MGR.name+' · '+MGR.role:s.name+' · '+storeOf(s.store).name;
+ const syncOk=isM||lg.st==='submitted'||lg.st==='approved';
+ const body={dash:mDash,ana:mAna,appr:mAppr,team:mTeam,set:mSet,today:sToday,prods:sProds,hist:sHist,me:sMe}[tab]||(isM?mDash:sToday);
+ return `<header class="top"><div class="in">${logo(34)}<div class="ttl"><b>${titles[tab]||''}</b><small>${esc(sub)}</small></div>
+ <button class="sync ${(isM?(ONLINE&&LIVE):syncOk)?'':'wait'}" data-act="syncinfo"><i></i>${isM?(ONLINE?(LIVE?'Live':'Updating'):'Offline'):syncOk?'Sent':'Not sent'}</button>
+ <button class="ib" data-act="out" aria-label="Sign out" title="Sign out">${ic('out')}</button></div></header>
+ <main class="main" id="main">${body(s)}</main>
+ <nav class="bot">${tabs.map(t=>`<button data-act="tab" data-t="${t[0]}" ${tab===t[0]?'aria-current="page"':''}>${ic(t[2])}${t[1]}${t[0]==='appr'&&pend?`<em>${pend}</em>`:''}</button>`).join('')}</nav>`;
+}
+
+/* ---------- staff screens ---------- */
+function ring(p,c){const r=40,C=2*Math.PI*r,o=C*(1-Math.min(p,100)/100);
+ return `<svg class="ring" viewBox="0 0 96 96"><circle cx="48" cy="48" r="${r}" stroke="#ffffff26"/><circle cx="48" cy="48" r="${r}" stroke="${c}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${o.toFixed(1)}" stroke-linecap="round" transform="rotate(-90 48 48)"/><text x="48" y="54" text-anchor="middle" fill="#fff" font-size="19" font-weight="800" font-family="Manrope,sans-serif">${p}%</text></svg>`}
+function heroHTML(s){
+ const lg=S.logs[s.id];let u=0,t=0;
+ s.prods.forEach(pid=>{const p=prod(pid);if(!p)return;t+=todayT(s,p).t;u+=+lg.q[pid]||0});
+ const p=pct(u,t);
+ const lab={none:'Not started',draft:'Draft, not sent',submitted:'Sent to manager',approved:'Approved'}[lg.st];
+ return `${ring(p,p>=100?'#62d6a8':p>=85?'#f0b34d':'#ff8a80')}<div><small>${prettyDay(TI)}</small><div class="big">${u} of ${t} units</div><small>${esc(sName(s.store))}</small><div style="margin-top:8px"><span class="badge b-${lg.st}">${lab}</span></div></div>`;
+}
+function mtdOf(s,pid){const p=prod(pid);if(!p)return 0;let u=0;for(const i of mIdx(CM))u+=i===TI?(+S.logs[s.id].q[pid]||0):base(s,p,i).u;return u}
+function sToday(s){
+ const lg=S.logs[s.id],lock=lg.st==='approved';
+ const cards=s.prods.map(pid=>{const p=prod(pid);if(!p)return '';const tt=todayT(s,p),q=lg.q[pid]??'';const pp=pct(+q||0,tt.t);
+  return `<article class="pc"><div class="ph"><div><b>${esc(p.name)}</b><small>${CATS[p.c]} · Rs ${num(p.price)}</small></div><span class="badge" id="pp-${p.id}" style="color:${toneVar(pp)}">${pp}%</span></div>
+  <div class="pm"><span>Target<b>${tt.t}</b></span><span>System qty<b>${tt.s}</b></span><span>This month<b>${mtdOf(s,pid)}</b></span></div>
+  <div class="step"><button data-act="dec" data-p="${p.id}" ${lock?'disabled':''} aria-label="One less">−</button><input id="q-${p.id}" type="number" inputmode="numeric" min="0" placeholder="0" value="${esc(q)}" ${lock?'disabled':''} aria-label="Units sold"><button data-act="inc" data-p="${p.id}" ${lock?'disabled':''} aria-label="One more">+</button></div>
+  <p class="flag warn" id="fl-${p.id}" ${(+q||0)>tt.s?'':'hidden'}>More than the system qty. Your manager will see a flag.</p></article>`}).join('');
+ return `<div class="narrow stack-gap"><section class="hero" id="hero">${heroHTML(s)}</section>
+ ${lg.back?`<p class="banner">Your manager sent today's log back. Check the numbers and send it again.</p>`:''}
+ ${cards}
+ <div class="actions">${lock?`<p class="note" style="flex:1;text-align:center">Approved by your manager. Today's log is locked.</p>`:`<button class="btn" data-act="draft">Save draft</button><button class="btn pri" data-act="submit">Send to manager</button>`}</div>
+ <p class="note">You can change today's numbers until your manager approves them.</p></div>`;
+}
+function sProds(s){
+ return `<div class="narrow stack-gap"><p class="mut">${s.prods.length} products assigned by your manager.</p>${s.prods.map(pid=>{const p=prod(pid);if(!p)return '';const tt=todayT(s,p);let y=0;for(let i=0;i<=TI;i++)y+=i===TI?(+S.logs[s.id].q[pid]||0):base(s,p,i).u;
+ return `<div class="row"><span class="av" style="background:color-mix(in srgb,${CC[p.c]} 18%,transparent);color:${CC[p.c]}">${CATS[p.c][0]}</span><div class="grow"><b>${esc(p.name)}</b><small>${CATS[p.c]} · Rs ${num(p.price)} · daily target ${tt.t}</small></div><div style="text-align:right"><b>${mtdOf(s,pid)}</b><small>this month</small><br><small>${y} this year</small></div></div>`}).join('')}</div>`;
+}
+function sHist(s){
+ const last=range(TI-13,TI);
+ const pts=last.map(i=>{let u=0,t=0;s.prods.forEach(pid=>{const p=prod(pid);if(!p)return;const x=i===TI?{u:+S.logs[s.id].q[pid]||0,t:todayT(s,p).t}:base(s,p,i);u+=x.u;t+=x.t});return {i,u,t}});
+ const mx=Math.max(1,...pts.map(x=>Math.max(x.u,x.t)))*1.15;
+ const mon=MON.map((m,k)=>{const ix=mIdx(k);if(!ix.length)return null;let u=0,t=0;ix.forEach(i=>s.prods.forEach(pid=>{const p=prod(pid);if(!p)return;const x=i===TI?{u:+S.logs[s.id].q[pid]||0,t:todayT(s,p).t}:base(s,p,i);u+=x.u;t+=x.t}));return {m,u,t,p:pct(u,t)}}).filter(Boolean);
+ const cur=mon[mon.length-1]||{u:0,t:0,p:0};const ytdU=mon.reduce((a,x)=>a+x.u,0),ytdT=mon.reduce((a,x)=>a+x.t,0);
+ const best=pts.reduce((a,x)=>x.u>a.u?x:a,pts[0]);
+ const onT=mIdx(CM).filter(i=>{let u=0,t=0;s.prods.forEach(pid=>{const p=prod(pid);if(!p)return;const x=i===TI?{u:+S.logs[s.id].q[pid]||0,t:todayT(s,p).t}:base(s,p,i);u+=x.u;t+=x.t});return t>0&&u>=t}).length;
+ return `<div class="narrow stack-gap"><div class="kpis"><div class="kpi"><small>This month</small><b class="${tone(cur.p)}">${cur.p}%</b><span class="mut">${cur.u} of ${cur.t} units</span></div><div class="kpi"><small>This year</small><b class="${tone(pct(ytdU,ytdT))}">${pct(ytdU,ytdT)}%</b><span class="mut">${num(ytdU)} units</span></div><div class="kpi"><small>Days on target</small><b>${onT}</b><span class="mut">this month</span></div></div>
+ <section class="card"><header><h3>Last 14 days</h3><span class="legend"><span><i style="background:var(--pri)"></i>Sold</span><span><i style="background:var(--mut)"></i>Target</span></span></header>
+ <div style="display:flex;align-items:flex-end;gap:5px;height:170px">${pts.map(x=>`<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative" title="${prettyDay(x.i)}: ${x.u} sold, target ${x.t}"><span style="position:absolute;left:0;right:0;bottom:${(x.t/mx*100).toFixed(1)}%;border-top:2px dashed var(--mut)"></span><span style="height:${(x.u/mx*100).toFixed(1)}%;background:${x.u>=x.t?'var(--pri)':'color-mix(in srgb,var(--pri) 45%,transparent)'};border-radius:6px 6px 2px 2px;min-height:2px"></span></div>`).join('')}</div>
+ <div style="display:flex;gap:5px;margin-top:6px;font-size:12px;color:var(--mut)">${pts.map(x=>`<span style="flex:1;text-align:center">${days[x.i].dd}</span>`).join('')}</div>
+ <p class="note">Best day: ${prettyDay(best.i)} with ${best.u} units.</p></section>
+ <section class="card"><h3>Month by month</h3><div class="bars">${mon.map(x=>`<div class="br"><span>${x.m}</span><div class="tr"><i style="width:${Math.min(x.p/1.3,100)}%;background:${toneVar(x.p)}"></i></div><b>${x.p}%</b></div>`).join('')}</div><p class="note">The line in each bar marks 100% of target.</p></section></div>`;
+}
+function sMe(s){
+ const lg=S.logs[s.id]||{};
+ return `<div class="narrow stack-gap"><section class="card"><div style="display:flex;gap:14px;align-items:center"><span class="av" style="width:56px;height:56px;font-size:20px">${esc(ini(s.name))}</span><div><h2>${esc(s.name)}</h2><small>Promoter</small></div></div>
+ <div class="grid2" style="margin-top:14px"><div><small>Employee ID</small><br><b>${esc(s.id)}</b></div><div><small>Store</small><br><b>${esc(storeOf(s.store).name)}</b></div><div><small>Location</small><br><b>${esc(storeOf(s.store).city||'Pakistan')}</b></div><div><small>Today's log</small><br><b>${lg.at?'Sent '+new Date(lg.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Not sent yet'}</b></div></div></section>
+ ${extrasHTML()}
+ <button class="btn" style="width:100%" data-act="out">${ic('out')}Sign out</button></div>`;
+}
+function extrasHTML(){
+ const canPush='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+ const on=canPush&&Notification.permission==='granted';
+ return `<section class="card"><h3>Security</h3><p class="mut">Your PIN is checked by the database and stored only as a one-way hash. Nobody, your manager included, can read it.</p>
+ <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap"><button class="btn" data-act="chpin">Change PIN</button><button class="btn" data-act="syncinfo">How syncing works</button></div></section>
+ <section class="card"><h3>Alerts and Apple Watch</h3><p class="mut">${canPush?(on?'Alerts are on for this device. They also show on a paired Apple Watch.':'Turn on alerts to hear when logs are sent or approved. On iPhone they also show on your Apple Watch.'):'Alerts work in the iPhone app added to the Home Screen, and in Chrome or Edge on a computer.'}</p>
+ <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">${canPush?`<button class="btn ${on?'':'pri'}" data-act="push">${on?'Test alert':'Turn on alerts'}</button>`:''}<button class="btn" data-act="watch">${ic('watch')}Set up Apple Watch</button></div></section>`;
+}
+async function turnOnPush(){
+ try{
+  if(Notification.permission!=='granted'){const p=await Notification.requestPermission();if(p!=='granted'){toast('Alerts were not allowed. You can allow them in Settings.');return}}
+  const reg=await navigator.serviceWorker.ready;
+  const kr=await fetch(CFG.url+'/functions/v1/push',{headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key}}).then(r=>r.json());
+  if(!kr||!kr.key)throw new Error('Alerts are not set up on the server yet.');
+  const k=kr.key.replace(/-/g,'+').replace(/_/g,'/');const raw=atob(k+'='.repeat((4-k.length%4)%4));
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(raw,c=>c.charCodeAt(0))});
+  await api('ot_save_push',{p_token:TOK,p_sub:sub.toJSON()});
+  notify('test');render();toast('Alerts are on. A test alert is on its way.');
+ }catch(e){toast(e.message||'Could not turn on alerts.')}
+}
+let WKEY='';
+function watchSheet(){
+ const u=CFG.url+'/rest/v1/rpc/';
+ const cp=(v,l)=>`<div class="cp"><code>${esc(v)}</code><button class="btn sm" data-act="copy" data-v="${esc(v)}">Copy ${l}</button></div>`;
+ openSheet(`<header><h2>Apple Watch</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header>
+ <div class="stack-gap"><p>Your watch shows Onetrace alerts once alerts are on in the iPhone app. For a tap-to-check button on the watch, add two shortcuts in the iPhone <b>Shortcuts</b> app.</p>
+ ${WKEY?cp(WKEY,'watch key'):`<button class="btn pri" style="width:100%" data-act="wkey">Create my watch key</button><p class="note">A new key replaces the old one, so an old watch stops working.</p>`}
+ <h3>Shortcut 1: today's sales</h3>
+ <ol class="steps"><li>In Shortcuts, tap <b>+</b>, then <b>Add Action</b>, and pick <b>Get Contents of URL</b>.</li>
+ <li>Set the URL to:${cp(u+'watch_today','URL')}</li>
+ <li>Tap the arrow, set Method to <b>POST</b>. Add a header <b>apikey</b> with this value:${cp(CFG.key,'key')}Add a header <b>Content-Type</b> with value <b>application/json</b>.</li>
+ <li>Set Request Body to <b>JSON</b>, add a text field <b>p_token</b>, and paste your watch key.</li>
+ <li>Add the action <b>Show Result</b>. Name the shortcut <b>Onetrace today</b>, and in its settings switch on <b>Show on Apple Watch</b>.</li></ol>
+ ${who==='mgr'?'<p class="note">For a manager, it shows the whole team: units sold against target, who has sent, and what waits for approval.</p>':`<h3>Shortcut 2: add one sale</h3>
+ <ol class="steps"><li>Make a new shortcut the same way, with the URL:${cp(u+'watch_products','URL')}</li>
+ <li>Add <b>Split Text</b> (by New Lines), then <b>Choose from List</b>.</li>
+ <li>Add another <b>Get Contents of URL</b> with the same headers and the URL:${cp(u+'watch_add','URL')}In its JSON body add <b>p_token</b> (your key) and <b>p_item</b> set to <b>Chosen Item</b>.</li>
+ <li>Add <b>Show Result</b>, name it <b>Onetrace +1</b> and switch on <b>Show on Apple Watch</b>.</li></ol>
+ <p class="note">Sales added from the watch wait as a draft. Open the app to send them to your manager.</p>`}</div>`);
+}
+
+/* ---------- manager: dashboard ---------- */
+const filt=()=>`<select class="sel" id="fs" aria-label="Store"><option value="">All stores</option>${STORES.map(x=>`<option value="${x.id}" ${FS===x.id?'selected':''}>${esc(x.name)}, ${esc(x.city)}</option>`).join('')}</select>
+ <select class="sel" id="fc" aria-label="Category"><option value="">All categories</option>${CATS.map((c,i)=>`<option value="${i}" ${FC===String(i)?'selected':''}>${c}</option>`).join('')}</select>`;
+let TR=[],TRK='line';
+function delta(c,p){if(p==null||!p)return '';const d=Math.round((c-p)/p*100);return `<span class="${d>=0?'ok':'bad'}">${d>=0?'▲':'▼'} ${Math.abs(d)}%</span>`}
+function mDash(){
+ const P=periodDef(PER),A=agg(P.idx,FS,FC),B=P.prev?agg(P.prev,FS,FC):null;
+ const ach=pct(A.u,A.t),st=pct(A.u,A.s);
+ const stores=Object.entries(A.st).map(([k,r])=>({k,...r,p:pct(r.u,r.t)})).sort((a,b)=>b.p-a.p);
+ const people=Object.entries(A.sf).map(([k,r])=>({k,...r,p:pct(r.u,r.t)})).sort((a,b)=>b.p-a.p||b.v-a.v);
+ const prods=Object.entries(A.pr).map(([k,r])=>({k,...r,p:pct(r.u,r.t)})).sort((a,b)=>b.v-a.v);
+ const cats=Object.entries(A.ca).map(([k,r])=>({k:+k,...r})).sort((a,b)=>b.v-a.v);
+ TR=P.trend.map(g=>{if(!g.idx.length)return {l:g.l,u:null,t:null};const x=agg(g.idx,FS,FC);return {l:g.l,u:x.u,t:x.t}});TRK=P.kind;
+ const reporting=S.staff.filter(s=>(!FS||s.store===FS)&&['submitted','approved'].includes(S.logs[s.id]?.st)).length,tot=S.staff.filter(s=>!FS||s.store===FS).length;
+ const days_n=P.idx.length;
+ let find=`${P.label}: ${ach}% of target`;
+ if(stores.length>1)find+=`. ${storeOf(stores[0].k).name} leads at ${stores[0].p}%, ${storeOf(stores.at(-1).k).name} trails at ${stores.at(-1).p}%.`;else find+='.';
+ if(PER==='day'&&reporting<tot)find=`Today: ${ach}% of target so far, with ${tot-reporting} of ${tot} promoters still to send their log.`;
+ const lbList=(LB==='top'?people.slice(0,5):people.slice(-5).reverse());
+ return `<div class="bar1"><div class="seg" role="group" aria-label="Period">${[['day','Daily'],['mtd','Month to date'],['ytd','Year to date']].map(x=>`<button data-act="per" data-p="${x[0]}" aria-pressed="${PER===x[0]}">${x[1]}</button>`).join('')}</div>${filt()}<button class="btn pri" data-act="pdf">${ic('dl')}PDF report</button></div>
+ <p class="find">${esc(find)}</p>
+ <div class="kpis">
+  <div class="kpi"><small>Units sold</small><b>${num(A.u)}</b>${B?delta(A.u,B.u)+` <span class="mut">vs ${P.prevLabel}</span>`:`<span class="mut">target ${num(A.t)}</span>`}</div>
+  <div class="kpi"><small>Sales value</small><b>Rs ${lac(A.v)}</b>${B?delta(A.v,B.v)+` <span class="mut">vs ${P.prevLabel}</span>`:`<span class="mut">avg Rs ${lac(A.v/Math.max(1,days_n))} a day</span>`}</div>
+  <div class="kpi"><small>Achievement</small><b class="${tone(ach)}">${ach}%</b><span class="mut">${num(A.u)} of ${num(A.t)} units</span></div>
+  <div class="kpi"><small>Sell-through</small><b>${st}%</b><span class="mut">of system qty</span></div>
+  <div class="kpi"><small>${PER==='day'?'Logs received':'Avg units a day'}</small><b>${PER==='day'?reporting+' of '+tot:(A.u/Math.max(1,days_n)).toFixed(1)}</b><span class="mut">${PER==='day'?'promoters':'per day, '+days_n+' days'}</span></div>
+  <div class="kpi"><small>Avg selling price</small><b>Rs ${lac(A.u?A.v/A.u:0)}</b><span class="mut">per unit</span></div>
+ </div>
+ <div class="dg">
+  <section class="card w"><header><h3>${PER==='ytd'?'Units by month':PER==='mtd'?'Units by day this month':'Units, last 14 days'}</h3><span class="legend"><span><i style="background:var(--pri)"></i>Sold</span><span><i style="background:var(--mut)"></i>Target</span></span></header><svg class="chart" id="trend" height="230" role="img" aria-label="Sales trend chart"></svg></section>
+  <section class="card"><header><h3>Achievement by store</h3><small>line = 100%</small></header><div class="bars">${stores.map(x=>`<div class="br"><span title="${esc(sName(x.k))}">${esc(storeOf(x.k).name)}</span><div class="tr"><i style="width:${Math.min(x.p/1.3,100)}%;background:${toneVar(x.p)}"></i></div><b>${x.p}%</b></div>`).join('')||'<p class="mut">No data for this filter.</p>'}</div></section>
+  <section class="card"><h3>Sales mix by category</h3>${donut(cats,A.v)}</section>
+  <section class="card"><header><h3>Promoter ranking</h3><div class="seg" style="flex:0 0 auto"><button data-act="lb" data-v="top" aria-pressed="${LB==='top'}">Top 5</button><button data-act="lb" data-v="bot" aria-pressed="${LB==='bot'}">Bottom 5</button></div></header>
+   <div class="lb">${lbList.map(x=>{const s=staff(x.k);const r=people.indexOf(x)+1;return `<button class="lr" style="background:none;border:0;padding:0;text-align:left" data-act="staff" data-id="${esc(x.k)}"><span class="n">${r}</span><span><b>${esc(s.name)}</b><small>${esc(storeOf(s.store).name)} · ${num(x.u)} units · Rs ${lac(x.v)}</small><span class="mini"><i style="width:${Math.min(x.p/1.3,100)}%;background:${toneVar(x.p)}"></i></span></span><b class="${tone(x.p)}">${x.p}%</b></button>`}).join('')}</div></section>
+  <section class="card"><h3>Store scorecard</h3><div class="tw"><table class="stack"><thead><tr><th>Store</th><th class="n">Units</th><th class="n">Target</th><th class="n">Ach.</th><th class="n">Sell-thru</th><th class="n">Value</th></tr></thead><tbody>${stores.map(x=>`<tr><td>${esc(sName(x.k))}</td><td class="n">${num(x.u)}</td><td class="n">${num(x.t)}</td><td class="n ${tone(x.p)}"><b>${x.p}%</b></td><td class="n">${pct(x.u,x.s)}%</td><td class="n">Rs ${lac(x.v)}</td></tr>`).join('')}</tbody></table></div></section>
+  <section class="card w"><header><h3>Product performance</h3><small>${prods.length} products, by sales value</small></header><div class="tw"><table class="stack" id="ptable"><thead><tr><th>Product</th><th>Category</th><th class="n">Units</th><th class="n">Target</th><th class="n">Ach.</th><th class="n">Sell-thru</th><th class="n">Value</th><th class="n">Share</th></tr></thead><tbody>${prods.map(x=>{const p=prod(x.k);return `<tr><td>${esc(p.name)}</td><td>${CATS[p.c]}</td><td class="n">${num(x.u)}</td><td class="n">${num(x.t)}</td><td class="n ${tone(x.p)}"><b>${x.p}%</b></td><td class="n">${pct(x.u,x.s)}%</td><td class="n">Rs ${lac(x.v)}</td><td class="n">${A.v?(x.v/A.v*100).toFixed(1):0}%</td></tr>`}).join('')}</tbody></table></div></section>
+ </div><p class="note">Values use the list prices in Setup. Today counts logs that are sent or approved.</p>`;
+}
+function donut(cats,tot){
+ if(!tot)return '<p class="mut">No sales for this filter.</p>';
+ let a=-Math.PI/2;const r=60,cx=75,cy=75;
+ const seg=cats.map(c=>{const f=c.v/tot,b=a+f*Math.PI*2;const big=f>.5?1:0;const p=f>=.9999?`M${cx},${cy-r}A${r},${r} 0 1 1 ${cx-.01},${cy-r}`:`M${cx+r*Math.cos(a)},${cy+r*Math.sin(a)}A${r},${r} 0 ${big} 1 ${cx+r*Math.cos(b)},${cy+r*Math.sin(b)}`;a=b;return `<path d="${p}" fill="none" stroke="${CC[c.k]}" stroke-width="22"/>`}).join('');
+ return `<div class="donut"><svg viewBox="0 0 150 150">${seg}<text x="75" y="72" text-anchor="middle" font-size="12" fill="var(--mut)">Sales</text><text x="75" y="91" text-anchor="middle" font-size="16" font-weight="800" fill="var(--ink)">Rs ${lac(tot)}</text></svg>
+ <ul>${cats.map(c=>`<li><span><i style="background:${CC[c.k]}"></i>${CATS[c.k]}</span><b>${(c.v/tot*100).toFixed(1)}%</b></li>`).join('')}</ul></div>`;
+}
+function drawTrend(){
+ const el=$('#trend');if(!el)return;const w=el.clientWidth||320,h=230,pl=40,pr=12,pt=14,pb=28,n=TR.length;
+ const mx=Math.max(1,...TR.map(x=>Math.max(x.u||0,x.t||0)))*1.12;
+ const Y=v=>pt+(h-pt-pb)*(1-v/mx);
+ let g='';for(let k=0;k<=3;k++){const v=mx*k/3,y=Y(v);g+=`<line x1="${pl}" x2="${w-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" text-anchor="end">${num(v)}</text>`}
+ const step=Math.max(1,Math.ceil(n/(w<480?6:10)));let xl='';
+ if(TRK==='bar'){const bw=(w-pl-pr)/n;
+  TR.forEach((x,i)=>{const x0=pl+i*bw;if(x.u!=null){xl+=`<rect x="${x0+bw*.18}" y="${Y(x.u)}" width="${bw*.64}" height="${Math.max(0,Y(0)-Y(x.u))}" rx="4" fill="var(--pri)"><title>${x.l}: ${num(x.u)} sold, target ${num(x.t)}</title></rect><line x1="${x0+bw*.1}" x2="${x0+bw*.9}" y1="${Y(x.t)}" y2="${Y(x.t)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="4 3"/>`}xl+=`<text x="${x0+bw/2}" y="${h-8}" text-anchor="middle">${x.l}</text>`})}
+ else{const X=i=>pl+(n<2?(w-pl-pr)/2:i*(w-pl-pr)/(n-1));
+  const P=TR.map((x,i)=>x.u==null?null:[X(i),Y(x.u)]).filter(Boolean),Q=TR.map((x,i)=>x.t==null?null:[X(i),Y(x.t)]).filter(Boolean);
+  const L=a=>a.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('');
+  if(P.length){xl+=`<path d="${L(P)}L${P.at(-1)[0]},${Y(0)}L${P[0][0]},${Y(0)}Z" fill="var(--pri)" opacity=".13"/><path d="${L(Q)}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="5 4"/><path d="${L(P)}" fill="none" stroke="var(--pri)" stroke-width="2.6" stroke-linejoin="round"/>`;
+   P.forEach((p,i)=>{xl+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===P.length-1?5:2.5}" fill="var(--pri)"><title>${TR[i].l}: ${num(TR[i].u)} sold, target ${num(TR[i].t)}</title></circle>`});
+   const lp=P.at(-1);xl+=`<text x="${Math.min(lp[0],w-pr-4)}" y="${lp[1]-10}" text-anchor="end" style="fill:var(--ink);font-weight:800">${num(TR[P.length-1].u)}</text>`}
+  TR.forEach((x,i)=>{if(i%step===0||i===n-1)xl+=`<text x="${X(i)}" y="${h-8}" text-anchor="middle">${x.l}</text>`})}
+ el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.innerHTML=g+xl;
+}
+
+/* ---------- manager: analysis ---------- */
+let SC=[];
+function mAna(){
+ const isM=ANP==='mtd';const idx=isM?mIdx(CM):range(0,TI);
+ const A=agg(idx,FS,FC);
+ // forecast for the month
+ const mi=mIdx(CM),dd=D.getDate();const MA=agg(mi,FS,FC);
+ const tPerDay=MA.t/Math.max(1,mi.length),monthT=Math.round(tPerDay*DIM);
+ const done=mi.filter(i=>i!==TI).length||1;const doneU=MA.u-agg([TI],FS,FC).u;const rate=doneU/done;
+ const proj=Math.round(MA.u+rate*(DIM-dd));const projP=pct(proj,monthT);
+ const need=Math.max(0,Math.ceil((monthT-MA.u)/Math.max(1,DIM-dd)));
+ // daily totals for stats
+ const per=series(idx,FS,FC,()=>'all').all||idx.map(()=>({u:0,t:0}));
+ const hist=idx.filter(i=>i!==TI);const dailyU=per.filter((x,j)=>idx[j]!==TI).map(x=>x.u);
+ const mu=mean(dailyU),sig=sd(dailyU);
+ const last30=dailyU.slice(-30);const sl=slope(last30);
+ // weekday heat (store x weekday) using last 12 weeks
+ const w84=range(TI-84,TI-1);const bySt=series(w84,FS,FC,s=>s.store);
+ const heatRows=Object.entries(bySt).map(([k,arr])=>{const wd=[0,1,2,3,4,5,6].map(w=>{const v=arr.filter((x,j)=>days[w84[j]].w===w).map(x=>x.u);return mean(v)});const m=mean(wd)||1;return {k,wd,rel:wd.map(v=>v/m)}});
+ const order=[1,2,3,4,5,6,0];
+ // pareto
+ const pr=Object.entries(A.pr).map(([k,r])=>({k,v:r.v,u:r.u})).sort((a,b)=>b.v-a.v);let cum=0;const par=pr.map(x=>{cum+=x.v;return {...x,c:A.v?cum/A.v:0}});const n80=par.findIndex(x=>x.c>=.8)+1;
+ // consistency scatter: per promoter ach and CV of daily achievement
+ const bySf=series(hist.slice(isM?-(mi.length-1)||-1:-90),FS,FC,s=>s.id);
+ SC=Object.entries(bySf).map(([k,arr])=>{const a=arr.map(x=>x.t?x.u/x.t*100:0);const tu=arr.reduce((q,x)=>q+x.u,0),tt=arr.reduce((q,x)=>q+x.t,0);const m=mean(a);return {k,ach:pct(tu,tt),cv:m?sd(a)/m*100:0}});
+ // anomalies: z-score per promoter over last 30 days
+ const l30=range(TI-30,TI-1);const z=series(l30,FS,FC,s=>s.id);const an=[];
+ Object.entries(z).forEach(([k,arr])=>{const u=arr.map(x=>x.u),m=mean(u),d=sd(u)||1;arr.forEach((x,j)=>{const zz=(x.u-m)/d;if(Math.abs(zz)>=2.1)an.push({k,i:l30[j],u:x.u,m,zz})})});
+ an.sort((a,b)=>Math.abs(b.zz)-Math.abs(a.zz));
+ // stock: sell-through by product
+ const stk=Object.entries(A.pr).map(([k,r])=>({k,st:pct(r.u,r.s),u:r.u,s:r.s})).sort((a,b)=>b.st-a.st);
+ // store stats table
+ const stS=series(hist,FS,FC,s=>s.store);const lastM=CM>0?agg(mIdx(CM-1).filter(i=>days[i].dd<=dd),FS,FC):null;const lastMs=lastM?lastM.st:{};
+ const stats=Object.entries(stS).map(([k,arr])=>{const u=arr.map(x=>x.u);const cur=A.st[k]||{u:0,t:0};const m=mean(u),d=sd(u);const g=lastMs[k]&&isM?Math.round(((MA.st[k]?.u||0)-lastMs[k].u)/Math.max(1,lastMs[k].u)*100):null;return {k,m,d,cv:m?d/m*100:0,mx:Math.max(...u),mn:Math.min(...u),sl:slope(u.slice(-30)),ach:pct(cur.u,cur.t),g}}).sort((a,b)=>b.ach-a.ach);
+ const insights=[
+  `At the current pace of ${rate.toFixed(1)} units a day, the month should close near ${num(proj)} units, ${projP}% of the ${num(monthT)} target.`,
+  projP<100?`To reach 100%, the team needs about ${need} units a day for the remaining ${DIM-dd} days.`:`The team is on course to beat the monthly target with ${DIM-dd} days left.`,
+  `Daily sales vary by ${mu?Math.round(sig/mu*100):0}% around an average of ${mu.toFixed(1)} units; the 30-day trend is ${sl>=0?'up':'down'} ${Math.abs(sl).toFixed(2)} units a day.`,
+  n80?`${n80} of ${pr.length} products bring in 80% of sales value.`:''].filter(Boolean);
+ return `<div class="bar1"><div class="seg" role="group" aria-label="Period"><button data-act="anp" data-p="mtd" aria-pressed="${isM}">This month</button><button data-act="anp" data-p="ytd" aria-pressed="${!isM}">Year to date</button></div>${filt()}<button class="btn pri" data-act="pdf">${ic('dl')}PDF report</button></div>
+ <p class="find">Forecast: ${projP}% of this month's target by ${DIM} ${MON[CM]}.</p>
+ <div class="dg">
+ <section class="card"><h3>Month-end forecast</h3>
+  <div class="tr" style="height:22px;margin:16px 0 8px"><i style="width:${Math.min(pct(MA.u,monthT)/1.3,100)}%;background:var(--pri)"></i><i style="position:absolute;top:0;left:${Math.min(pct(MA.u,monthT)/1.3,100)}%;width:${Math.max(0,Math.min(projP/1.3,100)-Math.min(pct(MA.u,monthT)/1.3,100))}%;background:color-mix(in srgb,var(--pri) 35%,transparent);border-radius:0 99px 99px 0"></i></div>
+  <div class="legend"><span><i style="background:var(--pri)"></i>Sold so far ${num(MA.u)}</span><span><i style="background:color-mix(in srgb,var(--pri) 35%,transparent)"></i>Projected ${num(proj)}</span><span>Target ${num(monthT)} at the line</span></div>
+  <div class="kpis" style="margin:14px 0 0"><div class="kpi"><small>Run rate</small><b>${rate.toFixed(1)}</b><span class="mut">units a day</span></div><div class="kpi"><small>Needed from today</small><b class="${need>rate?'bad':'ok'}">${need}</b><span class="mut">units a day</span></div></div></section>
+ <section class="card"><h3>What the numbers say</h3><ul style="margin:0;padding-left:18px;display:grid;gap:8px">${insights.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>
+ <section class="card w"><header><h3>Promoter consistency map</h3><small>right = higher achievement, up = steadier days</small></header><svg class="chart quad" id="scatter" height="300" role="img" aria-label="Scatter of achievement against consistency"></svg>
+  <p class="note">Consistency is the spread of each promoter's daily achievement (coefficient of variation). Top right: strong and steady. Bottom left: needs coaching.</p></section>
+ <section class="card w"><header><h3>Weekday pattern by store</h3><small>last 12 weeks, average units a day</small></header><div class="tw"><div class="heat" style="grid-template-columns:minmax(110px,1.6fr) repeat(7,minmax(40px,1fr));min-width:480px"><div class="h"></div>${order.map(w=>`<div class="h">${WD[w]}</div>`).join('')}${heatRows.map(r=>`<div class="rh">${esc(storeOf(r.k).name)}</div>`+order.map(w=>{const rel=r.rel[w];const a=Math.max(0,Math.min(1,(rel-.6)/.8));return `<div style="background:color-mix(in srgb,var(--pri) ${Math.round(10+a*75)}%,var(--card));color:${a>.55?'#fff':'var(--ink)'}" title="${WD[w]}: ${r.wd[w].toFixed(1)} units a day">${r.wd[w].toFixed(1)}</div>`}).join('')).join('')}</div></div>
+  <p class="note">Darker means busier than that store's own average. Use it to plan staff rotas and promotions.</p></section>
+ <section class="card w"><header><h3>Pareto of sales value</h3><small>bars = product value, line = cumulative share</small></header><svg class="chart" id="pareto" height="240" role="img" aria-label="Pareto chart of products"></svg></section>
+ <section class="card"><header><h3>Stock pressure</h3><small>units sold ÷ system qty</small></header><div class="bars">${stk.slice(0,6).map(x=>`<div class="br"><span title="${esc(prod(x.k).name)}">${esc(prod(x.k).name)}</span><div class="tr" style="--x:0"><i style="width:${Math.min(x.st,100)}%;background:${x.st>=75?'var(--bad)':x.st>=55?'var(--warn)':'var(--pri)'}"></i></div><b>${x.st}%</b></div>`).join('')}</div>
+  <p class="note">High sell-through means stock may run short; consider raising system qty or reordering. Lowest: ${esc(stk.slice(-2).map(x=>prod(x.k).name+' '+x.st+'%').join(', '))}.</p></section>
+ <section class="card"><header><h3>Unusual days</h3><small>last 30 days, z-score 2.1 or more</small></header>${an.length?`<div class="lb">${an.slice(0,6).map(x=>`<div class="lr"><span class="n ${x.zz>0?'ok':'bad'}">${x.zz>0?'▲':'▼'}</span><span><b>${esc(staff(x.k).name)}</b><small>${prettyDay(x.i)}: ${x.u} units vs usual ${x.m.toFixed(1)}</small></span><b class="${x.zz>0?'ok':'bad'}">z ${x.zz.toFixed(1)}</b></div>`).join('')}</div>`:'<p class="mut">No unusual days in this filter.</p>'}
+  <p class="note">Spikes are worth a look for good practice; drops can mean stock-outs, absence or a logging error.</p></section>
+ <section class="card w"><header><h3>Store statistics</h3><small>${isM?'this month':'this year'}, units a day</small></header><div class="tw"><table class="stack"><thead><tr><th>Store</th><th class="n">Ach.</th><th class="n">Mean</th><th class="n">Std dev</th><th class="n">Variation</th><th class="n">Best</th><th class="n">Worst</th><th class="n">Trend a day</th>${isM?'<th class="n">vs last month</th>':''}</tr></thead><tbody>${stats.map(x=>`<tr><td>${esc(sName(x.k))}</td><td class="n ${tone(x.ach)}"><b>${x.ach}%</b></td><td class="n">${x.m.toFixed(1)}</td><td class="n">${x.d.toFixed(1)}</td><td class="n">${Math.round(x.cv)}%</td><td class="n">${x.mx}</td><td class="n">${x.mn}</td><td class="n ${x.sl>=0?'ok':'bad'}">${x.sl>=0?'+':''}${x.sl.toFixed(2)}</td>${isM?`<td class="n ${x.g>=0?'ok':'bad'}">${x.g==null?'':(x.g>=0?'+':'')+x.g+'%'}</td>`:''}</tr>`).join('')}</tbody></table></div>
+  <p class="note">Trend is the slope of a straight line fitted to the last 30 days. Variation is standard deviation as a share of the mean. Today is left out until the day closes.</p></section>
+ </div>`;
+}
+let PAR=[];
+function drawScatter(){
+ const el=$('#scatter');if(!el)return;const w=el.clientWidth||320,h=300,pl=40,pr=14,pt=14,pb=34;
+ const xs=SC.map(x=>x.ach),ys=SC.map(x=>x.cv);if(!SC.length){el.innerHTML='';return}
+ const x0=Math.min(60,...xs)-5,x1=Math.max(130,...xs)+5,y0=0,y1=Math.max(60,...ys)+5;
+ const X=v=>pl+(v-x0)/(x1-x0)*(w-pl-pr),Y=v=>pt+(v-y0)/(y1-y0)*(h-pt-pb);// low CV at top
+ const mx=100,my=mean(ys);
+ let g=`<rect x="${X(mx)}" y="${pt}" width="${w-pr-X(mx)}" height="${Y(my)-pt}" fill="var(--ok)" opacity=".08"/><rect x="${pl}" y="${Y(my)}" width="${X(mx)-pl}" height="${h-pb-Y(my)}" fill="var(--bad)" opacity=".07"/>`;
+ g+=`<line x1="${X(mx)}" x2="${X(mx)}" y1="${pt}" y2="${h-pb}" stroke="var(--mut)" stroke-dasharray="4 4"/><line x1="${pl}" x2="${w-pr}" y1="${Y(my)}" y2="${Y(my)}" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
+ g+=`<text x="${w-pr-4}" y="${pt+14}" text-anchor="end" style="fill:var(--ok);font-weight:700">Strong and steady</text><text x="${pl+4}" y="${h-pb-6}" style="fill:var(--bad);font-weight:700">Needs coaching</text><text x="${w-pr-4}" y="${h-pb-6}" text-anchor="end">Strong but up and down</text><text x="${pl+4}" y="${pt+14}">Steady but below target</text>`;
+ [70,85,100,115,130].forEach(v=>{if(v>=x0&&v<=x1)g+=`<text x="${X(v)}" y="${h-12}" text-anchor="middle">${v}%</text>`});
+ g+=`<text x="${pl-6}" y="${Y(y0)+4}" text-anchor="end">0</text><text x="${pl-6}" y="${Y(y1)}" text-anchor="end">${Math.round(y1)}</text>`;
+ SC.forEach(p=>{const s=staff(p.k);g+=`<g><circle cx="${X(p.ach)}" cy="${Y(p.cv)}" r="13" fill="${toneVar(p.ach)}" opacity=".9"><title>${esc(s.name)}: ${p.ach}% achievement, ${Math.round(p.cv)}% variation</title></circle><text x="${X(p.ach)}" y="${Y(p.cv)+4}" text-anchor="middle" style="fill:#fff;font-weight:800;font-size:11px">${esc(ini(s.name))}</text></g>`});
+ el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.innerHTML=g;
+}
+function drawPareto(){
+ const el=$('#pareto');if(!el)return;const w=el.clientWidth||320,h=240,pl=44,pr=40,pt=14,pb=30;
+ const idx=ANP==='mtd'?mIdx(CM):range(0,TI);const A=agg(idx,FS,FC);
+ const pr0=Object.entries(A.pr).map(([k,r])=>({k,v:r.v})).sort((a,b)=>b.v-a.v).slice(0,15);if(!pr0.length){el.innerHTML='';return}
+ let cum=0;const n=pr0.length,bw=(w-pl-pr)/n,mx=pr0[0].v*1.1;const Y=v=>pt+(h-pt-pb)*(1-v/mx),Yc=c=>pt+(h-pt-pb)*(1-c);
+ let g=`<line x1="${pl}" x2="${w-pr}" y1="${Yc(.8)}" y2="${Yc(.8)}" stroke="var(--warn)" stroke-dasharray="4 4"/><text x="${w-pr+4}" y="${Yc(.8)+4}" style="fill:var(--warn)">80%</text><text x="${w-pr+4}" y="${Yc(1)+4}">100%</text><text x="${pl-6}" y="${Y(mx/1.1)+4}" text-anchor="end">${lac(mx/1.1)}</text>`;
+ const pts=[];pr0.forEach((x,i)=>{cum+=x.v;const p=prod(x.k);g+=`<rect x="${pl+i*bw+bw*.15}" y="${Y(x.v)}" width="${bw*.7}" height="${Y(0)-Y(x.v)}" rx="3" fill="${CC[p.c]}"><title>${esc(p.name)}: Rs ${lac(x.v)}</title></rect>`;pts.push([pl+i*bw+bw/2,Yc(cum/A.v)]);
+  if(n<=10||i%2===0)g+=`<text x="${pl+i*bw+bw/2}" y="${h-10}" text-anchor="middle">${esc(x.k)}</text>`});
+ g+=`<path d="${pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+','+p[1].toFixed(1)).join('')}" fill="none" stroke="var(--ink)" stroke-width="2"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--ink)"/>`).join('');
+ el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.innerHTML=g;
+}
+
+/* ---------- manager: approvals ---------- */
+function mAppr(){
+ const L=S.staff.filter(s=>s.active&&S.logs[s.id]).map(s=>({s,lg:S.logs[s.id]}));
+ const pend=L.filter(x=>x.lg.st==='submitted');
+ const ord={submitted:0,draft:1,none:2,approved:3};
+ return `<div class="narrow stack-gap" style="max-width:760px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><p><b>${pend.length}</b> logs waiting · ${L.filter(x=>x.lg.st==='approved').length} approved · ${L.filter(x=>x.lg.st==='none'||x.lg.st==='draft').length} not sent</p><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="remind">Remind to send</button>${pend.length?`<button class="btn pri" data-act="apprall">Approve all ${pend.length}</button>`:''}</span></div>
+ ${L.sort((a,b)=>ord[a.lg.st]-ord[b.lg.st]).map(({s,lg})=>{let u=0,t=0,over=0;s.prods.forEach(pid=>{const p=prod(pid);if(!p)return;const tt=todayT(s,p);t+=tt.t;const q=+lg.q[pid]||0;u+=q;if(q>tt.s)over++});const p=pct(u,t);
+ const lab={none:'Not started',draft:'Draft on phone',submitted:'Waiting',approved:'Approved'}[lg.st];
+ return `<section class="card"><header><div style="display:flex;gap:10px;align-items:center"><span class="av">${esc(ini(s.name))}</span><div><b>${esc(s.name)}</b><br><small>${esc(sName(s.store))}${lg.at?' · sent '+new Date(lg.at).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):''}</small></div></div><span class="badge b-${lg.st}">${lab}</span></header>
+ <div class="bars">${s.prods.map(pid=>{const pr=prod(pid);if(!pr)return '';const tt=todayT(s,pr),q=+lg.q[pid]||0;return `<div class="br" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(pr.name)}</span><b style="white-space:nowrap">${lg.st==='none'?'·':q} / ${tt.t}${q>tt.s?' <span class="warn" title="Above system qty">!</span>':''}</b></div>`}).join('')}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;flex-wrap:wrap"><span><b class="${tone(p)}">${p}%</b> <span class="mut">of today's target${over?' · '+over+' above system qty':''}</span></span>
+ ${lg.st==='submitted'?`<span style="display:flex;gap:8px"><button class="btn sm" data-act="back" data-id="${esc(s.id)}">Send back</button><button class="btn sm pri" data-act="appr" data-id="${esc(s.id)}">Approve</button></span>`:lg.st==='approved'?`<button class="btn sm" data-act="unappr" data-id="${esc(s.id)}">Reopen</button>`:''}</div></section>`}).join('')}</div>`;
+}
+
+/* ---------- manager: team ---------- */
+function mTeam(){
+ return `<div class="bar1"><input class="inp" id="tq" placeholder="Search name, ID or store" value="${esc(TQ)}" style="flex:1 1 220px"><button class="btn pri" data-act="addstaff">${ic('plus')}Add person</button></div><div class="list" id="tlist">${teamList()}</div>
+ <h3 style="margin:20px 0 8px">Managers</h3><div class="list">${S.mgrs.map(m=>`<button class="row" data-act="staff" data-id="${esc(m.id)}"><span class="av m">${esc(ini(m.name))}</span><span class="grow"><b>${esc(m.name)}</b><small>${esc(m.id)} · manager${m.active?'':' · switched off'}</small></span></button>`).join('')}</div>`;
+}
+function teamList(){
+ const A=agg(mIdx(CM),'','');const q=TQ.toLowerCase();
+ return S.staff.filter(s=>!q||(s.name+' '+s.id+' '+sName(s.store)).toLowerCase().includes(q)).map(s=>{const r=A.sf[s.id]||{u:0,t:0};const p=pct(r.u,r.t);const lg=S.logs[s.id]||{st:'none'};
+ return `<button class="row" data-act="staff" data-id="${esc(s.id)}"><span class="av">${esc(ini(s.name))}</span><span class="grow"><b>${esc(s.name)}</b><small>${esc(s.id)} · ${esc(sName(s.store))} · ${s.prods.length} products</small><span class="mini"><i style="width:${Math.min(p/1.3,100)}%;background:${toneVar(p)}"></i></span></span><span style="text-align:right"><b class="${tone(p)}">${p}%</b><small>this month</small><br>${s.active?`<span class="badge b-${lg.st}" style="margin-top:4px">${{none:'No log',draft:'Draft',submitted:'Waiting',approved:'Approved'}[lg.st]}</span>`:'<span class="badge off" style="margin-top:4px">Switched off</span>'}</span></button>`}).join('')||'<p class="mut">No one matches that search.</p>';
+}
+function staffSheet(id,newPin){
+ const s=staff(id);if(!s)return;const isP=s.role==='promoter';
+ const byCat=CATS.map((c,i)=>{const ps=S.products.filter(p=>p.c===i&&(p.active!==false||s.prods.includes(p.id)));if(!ps.length)return '';return `<h3 style="margin:14px 0 4px">${c}</h3>`+ps.map(p=>`<label class="chk"><input type="checkbox" id="as-${esc(s.id)}-${p.id}" data-as="${esc(s.id)}|${p.id}" ${s.prods.includes(p.id)?'checked':''}>${esc(p.name)}</label>`).join('')}).join('');
+ openSheet(`<header><h2>${esc(s.name)}</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header>
+ <div class="grid2"><div><small>Employee ID</small><br><b>${esc(s.id)}</b></div><div><small>Role</small><br><b>${isP?'Promoter':'Manager'}${s.active?'':' (switched off)'}</b></div></div>
+ <section class="card" style="margin-top:14px"><h3>PIN</h3>${newPin?`<p>New PIN: <b style="font-size:22px;letter-spacing:3px">${newPin}</b></p><p class="note">Share it with ${esc(s.name.split(' ')[0])} in person. It won't be shown again, and they choose their own PIN at the next sign-in.</p>`:`<p class="mut">Stored only as a one-way hash. If it's forgotten, reset it.</p>`}
+ <button class="btn sm" style="margin-top:10px" data-act="resetpin" data-id="${esc(s.id)}">Reset PIN</button></section>
+ <section class="card" style="margin-top:10px"><h3>Details</h3><div class="stack-gap"><label class="f">Name<input class="inp" id="ss-name" value="${esc(s.name)}"></label><label class="f">Store<select class="sel" id="ss-store">${STORES.map(x=>`<option value="${x.id}" ${s.store===x.id?'selected':''}>${esc(x.name)}, ${esc(x.city)}</option>`).join('')}</select></label>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-act="movestaff" data-id="${esc(s.id)}">Save details</button>${s.id===MGR.id?'':`<button class="btn sm" data-act="togglestaff" data-id="${esc(s.id)}">${s.active?'Switch off account':'Switch account back on'}</button>`}</div></div></section>
+ ${isP?`<section style="margin-top:10px"><h3>Assigned products (${s.prods.length})</h3><p class="note" style="margin-top:2px">Tick to assign. The promoter's phone updates right away.</p>${byCat}</section>`:''}`);
+}
+function addSheet(created){
+ if(created){openSheet(`<header><h2>Promoter added</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header><p><b>${esc(created.s.name)}</b> is registered as <b>${esc(created.s.id)}</b> at ${esc(sName(created.s.store))}.</p><p style="margin-top:12px">First PIN: <b style="font-size:26px;letter-spacing:4px">${created.pin}</b></p><p class="note">Share the ID and PIN in person. Only the PIN's hash is kept, so it won't be shown again. They choose their own PIN at first sign-in.</p><button class="btn pri" style="width:100%;margin-top:16px" data-act="close">Done</button>`);return}
+ openSheet(`<header><h2>Add person</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header>
+ <div class="stack-gap"><label class="f">Full name<input class="inp" id="np-name" autocomplete="off"></label>
+ <label class="f">Role<select class="sel" id="np-role"><option value="promoter">Promoter</option><option value="manager">Manager</option></select></label>
+ <label class="f">Store<select class="sel" id="np-store">${STORES.map(x=>`<option value="${x.id}">${esc(x.name)}, ${esc(x.city)}</option>`).join('')}</select></label>
+ <label class="f">Main category<select class="sel" id="np-cat">${CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select></label>
+ <p class="note">The app creates an employee ID and a first PIN. A promoter gets the top five products of the category, which you can change later.</p>
+ <button class="btn pri" style="width:100%" data-act="createstaff">Register and create PIN</button></div>`);
+}
+
+/* ---------- manager: setup (targets + catalogue) ---------- */
+function mSet(){
+ const v=[['targets','Targets'],['cat','Products'],['stores','Stores'],['acct','My account']];
+ return `<div class="seg" style="margin-bottom:14px;max-width:560px">${v.map(x=>`<button data-act="setv" data-v="${x[0]}" aria-pressed="${SETV===x[0]}">${x[1]}</button>`).join('')}</div>${SETV==='targets'?mTargets():SETV==='cat'?mCat():SETV==='stores'?mStores():mAcct()}`;
+}
+const PENDT={};
+function mTargets(){
+ const list=S.staff.filter(s=>s.store===TS&&s.active);const n=Object.keys(PENDT).length;
+ return `<div class="bar1"><select class="sel" id="ts" aria-label="Store">${STORES.map(x=>`<option value="${x.id}" ${TS===x.id?'selected':''}>${esc(x.name)}, ${esc(x.city)}</option>`).join('')}</select><button class="btn" data-act="raise">Raise targets 10%</button><button class="btn pri" data-act="savet" id="savet" ${n?'':'disabled'}>Save changes${n?' ('+n+')':''}</button></div>
+ <p class="note" style="margin:0 0 12px">Daily target is what each promoter should sell each day. System qty is the stock count from the store system. Saved changes apply from today and reach promoters' phones right away.</p>
+ <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">${list.map(s=>`<section class="card"><h3>${esc(s.name)}</h3><div class="tg h"><span>Product</span><span>Target</span><span>System qty</span></div>${s.prods.map(pid=>{const p=prod(pid);if(!p)return '';const tt=todayT(s,p);const k=s.id+'|'+p.id,pe=PENDT[k]||{};return `<div class="tg"><span>${esc(p.name)}</span><input type="number" inputmode="numeric" min="0" id="tt-${esc(s.id)}-${p.id}" data-k="${esc(k)}" data-kind="t" value="${pe.t??tt.t}" aria-label="Target for ${esc(p.name)}"><input type="number" inputmode="numeric" min="0" id="ts-${esc(s.id)}-${p.id}" data-k="${esc(k)}" data-kind="s" value="${pe.q??tt.s}" aria-label="System qty for ${esc(p.name)}"></div>`}).join('')||'<p class="mut">No products assigned yet.</p>'}</section>`).join('')||'<p class="mut">No promoters at this store yet.</p>'}</div>`;
+}
+function mStores(){
+ return `<div class="bar1"><button class="btn pri" data-act="edits" data-id="">${ic('plus')}Add store</button></div><div class="list">${STORES.map(x=>{const n=S.staff.filter(s=>s.store===x.id&&s.active).length;return `<button class="row" data-act="edits" data-id="${esc(x.id)}"><span class="av">${ic('home')}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(x.id)} · ${esc(x.city)} · ${n} promoter${n===1?'':'s'}${x.active?'':' · closed'}</small></span></button>`}).join('')||'<p class="mut">No stores yet.</p>'}</div>`;
+}
+function storeSheet(id){
+ const x=id?storeOf(id):{id:'',name:'',city:'',active:true};
+ openSheet(`<header><h2>${id?'Edit store':'Add store'}</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header>
+ <div class="stack-gap"><label class="f">Store code<input class="inp" id="es-id" value="${esc(x.id)}" ${id?'disabled':''} placeholder="For example LHR-XYZ" autocapitalize="characters"></label>
+ <label class="f">Store name<input class="inp" id="es-name" value="${esc(x.name)}"></label><label class="f">City<input class="inp" id="es-city" value="${esc(x.city)}"></label>
+ ${id?`<label class="chk"><input type="checkbox" id="es-act" ${x.active?'checked':''}>Store is open</label>`:''}
+ <button class="btn pri" style="width:100%" data-act="saves" data-id="${esc(x.id)}">Save store</button></div>`);
+}
+function mAcct(){
+ return `<div class="narrow stack-gap"><section class="card"><div style="display:flex;gap:14px;align-items:center"><span class="av m" style="width:56px;height:56px;font-size:20px">${esc(ini(MGR.name))}</span><div><h2>${esc(MGR.name)}</h2><small>${esc(MGR.id)} · Manager</small></div></div></section>
+ ${extrasHTML()}
+ <section class="card"><h3>Share the app</h3><p class="mut">Send promoters this link. It opens Onetrace already connected, so they only need their ID and PIN.</p><div class="cp" style="margin-top:10px"><code>${esc(shareLink())}</code><button class="btn sm" data-act="copy" data-v="${esc(shareLink())}">Copy link</button></div></section>
+ <button class="btn" style="width:100%" data-act="out">${ic('out')}Sign out</button></div>`;
+}
+function shareLink(){const b=location.protocol.startsWith('http')?location.origin+location.pathname:(window.OT_CONFIG&&OT_CONFIG.web)||'';return b+(window.OT_CONFIG&&OT_CONFIG.url?'':'?db='+encodeURIComponent(CFG.url)+'&key='+encodeURIComponent(CFG.key))}
+function syncSheet(){
+ openSheet(`<header><h2>How syncing works</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header>
+ <div class="flow"><div>${ic('phone')}<b>Promoter phones</b>ID + PIN</div><span>→</span><div>${ic('cloud')}<b>Onetrace database</b>one locked copy</div><span>→</span><div>${ic('chart')}<b>Manager</b>phone, PC or watch</div></div>
+ <ul style="margin:0;padding-left:18px;display:grid;gap:8px"><li>Each person signs in with their own ID and PIN. The database keeps only a one-way hash of each PIN and locks an account for 10 minutes after 5 wrong tries.</li><li>Every request travels encrypted and carries a sign-in key that the database checks. Promoters can only read and change their own figures; only managers can approve, set targets or edit products.</li><li>When anyone saves, every open app gets a live signal and refreshes within seconds. Apps also check every 30 seconds.</li><li>If a phone has no signal, today's numbers stay on the phone until you send them.</li></ul>`);
+}
+function chpinSheet(force){
+ openSheet(`<header><h2>${force?'Choose your own PIN':'Change PIN'}</h2>${force?'':`<button class="ib" data-act="close" aria-label="Close">${ic('x')}</button>`}</header>
+ <div class="stack-gap">${force?'<p>You signed in with a PIN someone gave you. Choose a new one that only you know.</p>':''}<label class="f">Current PIN<input class="inp" id="oldpin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label><label class="f">New PIN (4 to 6 digits)<input class="inp" id="newpin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><label class="f">Type it again<input class="inp" id="newpin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><button class="btn pri" style="width:100%" data-act="savepin">Save PIN</button></div>`);
+ if(force)FORCEPIN=true;
+}
+let FORCEPIN=false;
+
+function mCat(){
+ return `<div class="chips">${['All',...CATS].map((c,i)=>{const v=i?String(i-1):'';return `<button data-act="cf" data-v="${v}" aria-pressed="${CF===v}">${c} <span class="mut">${i?S.products.filter(p=>p.c===i-1).length:S.products.length}</span></button>`}).join('')}</div>
+ <div class="bar1"><input class="inp" id="cq" placeholder="Search products" value="${esc(CQ)}" style="flex:1 1 220px"><button class="btn pri" data-act="editp" data-id="">${ic('plus')}Add product</button></div>
+ <div class="list" id="clist">${catList()}</div><p class="note">Edit any product, or switch off ones you no longer sell.</p>`;
+}
+function catList(){
+ const q=CQ.toLowerCase();
+ return S.products.filter(p=>(CF===''||p.c===+CF)&&(!q||p.name.toLowerCase().includes(q))).map(p=>{const n=S.staff.filter(s=>s.active&&s.prods.includes(p.id)).length;
+ return `<button class="row" data-act="editp" data-id="${p.id}"><span class="av" style="background:color-mix(in srgb,${CC[p.c]} 18%,transparent);color:${CC[p.c]}">${CATS[p.c][0]}</span><span class="grow"><b>${esc(p.name)}</b><small>${esc(p.id)} · ${CATS[p.c]} · base target ${p.t} a day · ${n} promoter${n===1?'':'s'}${p.active===false?' · switched off':''}</small></span><b style="white-space:nowrap">Rs ${num(p.price)}</b></button>`}).join('')||'<p class="mut">No products match.</p>';
+}
+function editSheet(id){
+ const p=id?prod(id):{id:'',name:'',c:+(CF||0),price:0,t:1};
+ openSheet(`<header><h2>${id?'Edit product':'Add product'}</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header>
+ <div class="stack-gap"><label class="f">Model name<input class="inp" id="ep-name" value="${esc(p.name)}"></label>
+ <label class="f">Category<select class="sel" id="ep-cat">${CATS.map((c,i)=>`<option value="${i}" ${p.c===i?'selected':''}>${c}</option>`).join('')}</select></label>
+ <div class="grid2"><label class="f">Price (Rs)<input class="inp" id="ep-price" type="number" inputmode="numeric" value="${p.price}"></label><label class="f">Base daily target<input class="inp" id="ep-t" type="number" inputmode="numeric" min="1" value="${p.t}"></label></div>
+ ${id?`<label class="chk"><input type="checkbox" id="ep-act" ${p.active!==false?'checked':''}>Still on sale</label>`:''}
+ <button class="btn pri" style="width:100%" data-act="savep" data-id="${esc(p.id)}">Save product</button></div>`);
+}
+
+/* ---------- sheet helpers ---------- */
+const host=$('#sheetHost');
+function openSheet(h){host.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`}
+function closeSheet(){host.innerHTML='';PICK=null;BUF='';FORCEPIN=false}
+
+/* ---------- render ---------- */
+const ro=new ResizeObserver(()=>{drawTrend();drawScatter();drawPareto()});
+function render(){
+ $('#app').innerHTML=who?shell():loginView();
+ ro.disconnect();
+ for(const id of ['trend','scatter','pareto']){const e=document.getElementById(id);if(e)ro.observe(e)}
+ drawTrend();drawScatter();drawPareto();
+ if(who==='mgr')getPdf().catch(()=>{});
+}
+function rerenderMain(){const m=$('#main');if(!m){render();return}render()}
+
+/* ---------- PDF ---------- */
+let pdfP=null;
+function loadJs(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function getPdf(){if(!pdfP)pdfP=loadJs('vendor/jspdf.umd.min.js').then(()=>loadJs('vendor/jspdf.plugin.autotable.min.js')).catch(e=>{pdfP=null;throw e});return pdfP}
+async function exportPdf(btn){
+ btn.disabled=true;const old=btn.innerHTML;btn.textContent='Building PDF…';
+ try{
+  await getPdf();const J=window.jspdf.jsPDF;
+  const per=who&&tab==='ana'?(ANP==='mtd'?'mtd':'ytd'):PER;const P=periodDef(per),A=agg(P.idx,FS,FC);
+  const doc=new J({unit:'pt',format:'a4'});const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+  const flt=(FS?sName(FS):'All stores')+' | '+(FC!==''?CATS[+FC]:'All categories');
+  doc.setFillColor(42,55,71);doc.rect(0,0,W,92,'F');
+  doc.setFillColor(79,111,156);doc.roundedRect(36,26,40,40,9,9,'F');doc.setDrawColor(255,255,255);doc.setLineWidth(3);doc.line(44,56,51,47);doc.line(51,47,56,53);doc.line(56,53,66,40);
+  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text('Onetrace performance report',88,48);
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(P.label+' to '+prettyDay(TI)+' '+D.getFullYear()+'  |  '+flt,88,66);
+  doc.text('Generated '+new Date().toLocaleString('en-GB'),88,80);
+  const ach=pct(A.u,A.t);const K=[['Units sold',num(A.u)],['Target units',num(A.t)],['Achievement',ach+'%'],['Sales value','Rs '+lac(A.v)],['Sell-through',pct(A.u,A.s)+'%']];
+  const bw=(W-72-4*8)/5;K.forEach((k,i)=>{const x=36+i*(bw+8);doc.setFillColor(234,239,245);doc.roundedRect(x,108,bw,56,6,6,'F');doc.setTextColor(83,96,115);doc.setFontSize(9);doc.text(k[0],x+9,125);doc.setTextColor(17,25,35);doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text(k[1],x+9,150);doc.setFont('helvetica','normal')});
+  // trend chart
+  let y=196;doc.setTextColor(17,25,35);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text(per==='ytd'?'Units by month':per==='mtd'?'Units by day this month':'Units, last 14 days',36,y);doc.setFont('helvetica','normal');
+  const tr=P.trend.map(g=>{if(!g.idx.length)return null;const x=agg(g.idx,FS,FC);return {l:g.l,u:x.u,t:x.t}});
+  const ch=110,cx=36,cw=W-72,cy=y+12;const mx=Math.max(1,...tr.filter(Boolean).map(x=>Math.max(x.u,x.t)))*1.1;const cbw=cw/tr.length;
+  doc.setDrawColor(210,218,228);doc.setLineWidth(.5);doc.line(cx,cy+ch,cx+cw,cy+ch);
+  tr.forEach((x,i)=>{if(!x)return;const bh=x.u/mx*ch,th=x.t/mx*ch,bx=cx+i*cbw;doc.setFillColor(45,104,212);doc.rect(bx+cbw*.18,cy+ch-bh,cbw*.64,bh,'F');doc.setDrawColor(17,25,35);doc.setLineWidth(1);doc.line(bx+cbw*.08,cy+ch-th,bx+cbw*.92,cy+ch-th);
+   if(tr.length<=16||i%2===0){doc.setFontSize(7);doc.setTextColor(83,96,115);doc.text(String(x.l),bx+cbw/2,cy+ch+10,{align:'center'})}});
+  doc.setFontSize(8);doc.setTextColor(83,96,115);doc.text('Bars: units sold. Black line: target.',cx,cy+ch+22);
+  // store bars
+  y=cy+ch+46;doc.setTextColor(17,25,35);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Achievement by store',36,y);doc.setFont('helvetica','normal');
+  const stores=Object.entries(A.st).map(([k,r])=>({k,...r,p:pct(r.u,r.t)})).sort((a,b)=>b.p-a.p);
+  stores.forEach((s,i)=>{const yy=y+14+i*18,bx=190,bwid=W-36-bx-40;doc.setFontSize(9);doc.setTextColor(17,25,35);doc.text(storeOf(s.k).name,36,yy+8);doc.setFillColor(226,232,240);doc.rect(bx,yy,bwid,10,'F');
+   const c=s.p>=100?[29,118,86]:s.p>=85?[163,95,0]:[194,61,54];doc.setFillColor(...c);doc.rect(bx,yy,Math.min(s.p/130,1)*bwid,10,'F');doc.setDrawColor(17,25,35);doc.line(bx+bwid*100/130,yy-2,bx+bwid*100/130,yy+12);doc.text(s.p+'%',bx+bwid+6,yy+8)});
+  y=y+14+stores.length*18+16;
+  const tbl={theme:'striped',headStyles:{fillColor:[42,55,71]},styles:{fontSize:8.5,cellPadding:4},margin:{left:36,right:36},columnStyles:{}};
+  doc.autoTable({...tbl,startY:y,head:[['Store','Units','Target','Ach %','Sell-through','Value (Rs)']],body:stores.map(s=>[sName(s.k),num(s.u),num(s.t),s.p+'%',pct(s.u,s.s)+'%',num(s.v)])});
+  const people=Object.entries(A.sf).map(([k,r])=>({k,...r,p:pct(r.u,r.t)})).sort((a,b)=>b.p-a.p);
+  doc.autoTable({...tbl,startY:doc.lastAutoTable.finalY+18,head:[['#','Promoter','ID','Store','Units','Target','Ach %','Value (Rs)']],body:people.map((x,i)=>{const s=staff(x.k);return [i+1,s.name,s.id,storeOf(s.store).name,num(x.u),num(x.t),x.p+'%',num(x.v)]})});
+  const prs=Object.entries(A.pr).map(([k,r])=>({k,...r,p:pct(r.u,r.t)})).sort((a,b)=>b.v-a.v);
+  doc.autoTable({...tbl,startY:doc.lastAutoTable.finalY+18,head:[['Product','Category','Units','Target','Ach %','Sell-through','Value (Rs)','Share']],body:prs.map(x=>{const p=prod(x.k);return [p.name,CATS[p.c],num(x.u),num(x.t),x.p+'%',pct(x.u,x.s)+'%',num(x.v),(A.v?x.v/A.v*100:0).toFixed(1)+'%']})});
+  const pc=doc.internal.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120,130,145);doc.text('Onetrace  |  page '+i+' of '+pc,W/2,H-18,{align:'center'})}
+  const fn='onetrace-report-'+per+'-'+TODAY+'.pdf';
+  if(window.OnetraceAndroid&&OnetraceAndroid.savePdf){OnetraceAndroid.savePdf(doc.output('datauristring').split(',')[1],fn)}else doc.save(fn);
+  toast('PDF report saved.');
+ }catch(e){
+  const c=e&&e.code;
+  toast(c==='declined'?'PDF export cancelled.':c==='host_unavailable'?'This app cannot save files. Open the demo in a browser to save the PDF.':c==='rate_limited'?'A save is already open. Try again in a moment.':'Could not build the PDF. Check your connection and try again.');
+ }finally{btn.disabled=false;btn.innerHTML=old}
+}
+
+/* ---------- events ---------- */
+const run=async(b,f,ok)=>{if(b)b.disabled=true;try{const r=await f();if(ok)toast(typeof ok==='function'?ok(r):ok);return r}catch(e){toast(e.message||'Something went wrong.')}finally{if(b)b.disabled=false}};
+const after=async()=>{ping();await sync(false).catch(()=>{});render()};
+const newPin=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return String(1000+a[0]%9000)};
+async function sendDay(submit,b){
+ const s=staff(who),lg=S.logs[who];const items={};s.prods.forEach(pid=>{items[pid]=+lg.q[pid]||0});
+ const st=await run(b,()=>api('ot_save_day',{p_token:TOK,p_items:items,p_submit:submit}));
+ if(!st){saveLocal();return}
+ clearLocal();lg.dirty=false;
+ if(submit)notify('submitted');
+ await after();toast(submit?'Sent securely to your manager.':'Draft saved. Your manager sees it once you send it.');
+}
+const act={
+ pick:()=>{const v=($('#lid')?.value||'').trim().toUpperCase();if(!v){toast('Enter your employee ID.');return}PID=v;BUF='';PICK='pin';pinSheet()},
+ key:b=>keyIn(b.dataset.k),
+ close:()=>{if(FORCEPIN)return;closeSheet()},
+ out:()=>signOut(false),
+ tab:b=>{tab=b.dataset.t;render();scrollTo(0,0)},
+ syncinfo:()=>syncSheet(),
+ per:b=>{PER=b.dataset.p;render()},
+ anp:b=>{ANP=b.dataset.p;render()},
+ lb:b=>{LB=b.dataset.v;render()},
+ pdf:b=>exportPdf(b),
+ inc:b=>stepQ(b.dataset.p,1),
+ dec:b=>stepQ(b.dataset.p,-1),
+ draft:b=>sendDay(false,b),
+ submit:b=>{const s=staff(who),lg=S.logs[who];const miss=s.prods.filter(pid=>lg.q[pid]==null||lg.q[pid]==='').length;
+  if(miss&&!confirmMiss){confirmMiss=true;toast(`${miss} product${miss>1?'s have':' has'} no number yet. Tap Send again to send them as 0.`);return}
+  confirmMiss=false;sendDay(true,b)},
+ appr:async b=>{const id=b.dataset.id;if(await run(b,()=>api('ot_approve',{p_token:TOK,p_staff:id}),'Approved. The promoter\'s log is now locked.')!==undefined){notify('approved',{staff:id});after()}},
+ unappr:async b=>{await run(b,()=>api('ot_reopen',{p_token:TOK,p_staff:b.dataset.id}),'Reopened. The promoter can change today\'s numbers.');after()},
+ back:async b=>{const id=b.dataset.id;await run(b,()=>api('ot_reopen',{p_token:TOK,p_staff:id}),'Sent back to the promoter for changes.');notify('back',{staff:id});after()},
+ apprall:async b=>{const ids=S.staff.filter(s=>S.logs[s.id]?.st==='submitted').map(s=>s.id);const n=await run(b,()=>api('ot_approve',{p_token:TOK,p_staff:null}),n=>`${n} log${n===1?'':'s'} approved.`);if(n!==undefined){ids.forEach(id=>notify('approved',{staff:id}));after()}},
+ remind:b=>{notify('remind');toast('Reminder sent to promoters who have alerts on and have not sent today.')},
+ staff:b=>staffSheet(b.dataset.id),
+ resetpin:async b=>{const id=b.dataset.id,pin=newPin();if(await run(b,()=>api('ot_reset_pin',{p_token:TOK,p_id:id,p_pin:pin}))!==undefined)staffSheet(id,pin)},
+ togglestaff:async b=>{const s=staff(b.dataset.id);await run(b,()=>api('ot_update_staff',{p_token:TOK,p_id:s.id,p_name:null,p_store:null,p_active:!s.active}),s.active?'Account switched off. It can no longer sign in.':'Account switched back on.');closeSheet();after()},
+ movestaff:async b=>{const s=staff(b.dataset.id),st=$('#ss-store').value,nm=($('#ss-name').value||'').trim();await run(b,()=>api('ot_update_staff',{p_token:TOK,p_id:s.id,p_name:nm||null,p_store:st,p_active:null}),'Saved.');await after();staffSheet(s.id)},
+ addstaff:()=>addSheet(),
+ createstaff:async b=>{const name=($('#np-name').value||'').trim();if(name.length<3){toast('Enter the full name.');return}
+  const store=$('#np-store').value,c=+$('#np-cat').value,role=$('#np-role').value,pin=newPin();
+  const id=await run(b,()=>api('ot_add_staff',{p_token:TOK,p_name:name,p_store:store,p_pin:pin,p_role:role}));if(!id)return;
+  if(role==='promoter'){const prods=S.products.filter(p=>p.c===c&&p.active!==false).sort((a,b)=>b.t-a.t||b.price-a.price).slice(0,5).map(p=>p.id);await run(null,()=>api('ot_assign',{p_token:TOK,p_staff:id,p_products:prods}))}
+  await reboot();addSheet({s:{id,name,store,role},pin})},
+ setv:b=>{SETV=b.dataset.v;render()},
+ cf:b=>{CF=b.dataset.v;render()},
+ raise:()=>{S.staff.filter(s=>s.store===TS&&s.active).forEach(s=>s.prods.forEach(pid=>{const p=prod(pid);if(!p)return;const k=s.id+'|'+pid;const pe=PENDT[k]||(PENDT[k]={});pe.t=Math.ceil((pe.t??todayT(s,p).t)*1.1)}));render();toast('Targets raised 10% on screen. Tap Save changes to apply them.')},
+ savet:async b=>{const rows=Object.entries(PENDT).map(([k,v])=>{const [s,p]=k.split('|');return {s,p,t:v.t,q:v.q}});if(!rows.length)return;
+  if(await run(b,()=>api('ot_set_targets',{p_token:TOK,p_rows:rows}),n=>`${n} change${n===1?'':'s'} saved. Promoters see them now.`)!==undefined){for(const k in PENDT)delete PENDT[k];await reboot()}},
+ editp:b=>editSheet(b.dataset.id),
+ savep:async b=>{const name=($('#ep-name').value||'').trim();if(!name){toast('Enter a model name.');return}
+  const c=+$('#ep-cat').value,price=Math.max(0,+$('#ep-price').value||0),t=Math.max(1,Math.round(+$('#ep-t').value||1)),active=$('#ep-act')?$('#ep-act').checked:true;
+  let id=b.dataset.id;if(!id){const pre=['P','T','W','V','A'][c];let k=1;do{id=pre+String(k++).padStart(2,'0')}while(prod(id))}
+  if(await run(b,()=>api('ot_save_product',{p_token:TOK,p:{id,name,c,price,t,active}}),'Product saved.')!==undefined){closeSheet();await reboot()}},
+ edits:b=>storeSheet(b.dataset.id),
+ saves:async b=>{const id=b.dataset.id||($('#es-id').value||'').trim().toUpperCase(),name=($('#es-name').value||'').trim();if(!id||!name){toast('Enter a store code and name.');return}
+  if(await run(b,()=>api('ot_save_store',{p_token:TOK,p:{id,name,city:($('#es-city').value||'').trim(),active:$('#es-act')?$('#es-act').checked:true}}),'Store saved.')!==undefined){closeSheet();await reboot()}},
+ chpin:()=>chpinSheet(false),
+ savepin:async b=>{const o=$('#oldpin').value,a=$('#newpin').value,c=$('#newpin2').value;if(!/^\d{4,6}$/.test(a)){toast('Use 4 to 6 digits.');return}if(a!==c){toast('The two new PINs do not match.');return}
+  if(await run(b,()=>api('ot_change_pin',{p_token:TOK,p_old:o,p_new:a}),'PIN changed.')!==undefined){FORCEPIN=false;closeSheet()}},
+ push:()=>turnOnPush(),
+ watch:()=>watchSheet(),
+ wkey:async b=>{const k=await run(b,()=>api('ot_watch_key',{p_token:TOK}));if(k){WKEY=k;watchSheet()}},
+ copy:async b=>{const v=b.dataset.v;try{await navigator.clipboard.writeText(v);toast('Copied.')}catch(e){const t=document.createElement('textarea');t.value=v;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Copied.')}catch(_){toast('Press and hold the text to copy it.')}t.remove()}},
+ savecfg:()=>{const u=($('#cfu').value||'').trim(),k=($('#cfk').value||'').trim();if(!/^https:\/\/.+/.test(u)||k.length<20){toast('Check the URL and key.');return}try{localStorage.setItem('ot-cfg',JSON.stringify({url:u,key:k}))}catch(e){}location.reload()}
+};
+async function reboot(){const b=await api('ot_boot',{p_token:TOK});applyBoot(b);ping();await sync(false).catch(()=>{});buildToday();render()}
+
+let confirmMiss=false;
+function stepQ(pid,d){const i=$('#q-'+pid);if(!i)return;i.value=Math.max(0,(+i.value||0)+d);setQ(pid,i.value)}
+function setQ(pid,v){
+ const s=staff(who),lg=S.logs[who];if(!s||lg.st==='approved')return;
+ lg.q[pid]=v===''?'':Math.max(0,Math.round(+v||0));if(lg.st==='none')lg.st='draft';
+ lg.dirty=true;saveLocal();const p=prod(pid),tt=todayT(s,p),pp=pct(+lg.q[pid]||0,tt.t);
+ const h=$('#hero');if(h)h.innerHTML=heroHTML(s);
+ const b=$('#pp-'+pid);if(b){b.textContent=pp+'%';b.style.color=toneVar(pp)}
+ const f=$('#fl-'+pid);if(f)f.hidden=!((+lg.q[pid]||0)>tt.s);
+ const sy=document.querySelector('.sync');if(sy){sy.classList.add('wait');sy.lastChild.textContent='Not sent'}
+}
+document.addEventListener('click',e=>{
+ if(e.target.id==='scrim'){if(!FORCEPIN)closeSheet();return}
+ const b=e.target.closest('[data-act]');if(!b)return;const f=act[b.dataset.act];if(f)f(b,e);
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id&&t.id.startsWith('q-')){setQ(t.id.slice(2),t.value);return}
+ if(t.dataset&&t.dataset.kind){const v=Math.max(0,Math.round(+t.value||0));const pe=PENDT[t.dataset.k]||(PENDT[t.dataset.k]={});pe[t.dataset.kind==='t'?'t':'q']=v;const b=$('#savet');if(b){const n=Object.keys(PENDT).length;b.disabled=!n;b.textContent='Save changes ('+n+')'}return}
+ if(t.id==='tq'){TQ=t.value;$('#tlist').innerHTML=teamList();return}
+ if(t.id==='cq'){CQ=t.value;$('#clist').innerHTML=catList();return}
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='fs'){FS=t.value;render()}else if(t.id==='fc'){FC=t.value;render()}else if(t.id==='ts'){TS=t.value;render()}
+ else if(t.dataset&&t.dataset.as){const [sid,pid]=t.dataset.as.split('|');const s=staff(sid);const list=t.checked?[...new Set([...s.prods,pid])]:s.prods.filter(x=>x!==pid);t.disabled=true;api('ot_assign',{p_token:TOK,p_staff:sid,p_products:list}).then(()=>{s.prods=list;if(t.checked&&!s.tg[pid]){const p=prod(pid);s.tg[pid]={t:p.t,q:p.t+2}}ping();buildToday();toast(t.checked?'Product assigned.':'Product removed from this promoter.')}).catch(e=>{t.checked=!t.checked;toast(e.message)}).finally(()=>{t.disabled=false})}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lid'){act.pick();return}if(PICK&&/^[0-9]$/.test(e.key))keyIn(e.key);else if(PICK&&e.key==='Backspace')keyIn('del');else if(e.key==='Escape'&&host.innerHTML)closeSheet()});
+
+/* ---------- boot ---------- */
+async function start(){
+ render();
+ if(!CFG)return;
+ let ses=null;try{ses=JSON.parse(localStorage.getItem('ot-session')||'null')}catch(e){}
+ if(ses&&ses.t){TOK=ses.t;
+  try{$('#app').innerHTML=`<div class="boot">${logo(64)}<p>Loading Onetrace…</p></div>`;
+   await bootData();who=ME.role==='manager'?'mgr':ME.id;tab=who==='mgr'?'dash':'today';render();live();if(ME.mustChange)chpinSheet(true)}
+  catch(e){if(TOK){who=null;render();toast(e.message)}}
+ }
+ setInterval(()=>{if(TOK&&document.visibilityState==='visible')syncSoon(0)},30000);
+ setInterval(()=>{if(kDay()!==TODAY)location.reload()},60000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&TOK)syncSoon(0)});
+ addEventListener('online',()=>{ONLINE=true;updLive();syncSoon(0)});addEventListener('offline',()=>{ONLINE=false;updLive()});
+ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+start();
+}
+</script>
+</body>
+</html>
