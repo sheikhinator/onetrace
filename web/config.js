@@ -1,7 +1,1 @@
-/* Onetrace connection. Fill these two values from Supabase > Project Settings > API (or Data API).
-   The public (anon / publishable) key is safe to ship in the app: every request still needs a PIN sign-in. */
-window.OT_CONFIG = {
-  url: '',
-  key: '',
-  web: 'https://sheikhinator.github.io/onetrace/'
-};
+window.OT_CONFIG={url:'https://cadcnysmtxiqczqvealw.supabase.co',key:'sb_publishable_DxNrxOAb1xVBn1TMBlScYA_CreXF3nG',web:'https://sheikhinator.github.io/onetrace/'};
