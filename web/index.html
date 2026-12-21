@@ -178,6 +178,21 @@ code{font-size:13px;background:var(--soft);border-radius:6px;padding:2px 6px;ove
 ol.steps{margin:0;padding-left:20px;display:grid;gap:10px}
 .boot{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:14px;color:var(--mut)}
 .badge.off{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.btn.danger{background:color-mix(in srgb,var(--bad) 16%,transparent);border-color:color-mix(in srgb,var(--bad) 45%,transparent);color:var(--bad)}
+.btn:disabled{opacity:.5}
+.tick{flex:0 0 26px;width:26px;height:26px;border-radius:8px;border:2px solid #3a4556;display:grid;place-items:center}
+.tick.on{background:var(--priB);border-color:var(--priB)}
+.tick.on::after{content:'';width:11px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-2px) rotate(-45deg)}
+.selbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--pri2);border:1px solid var(--priB);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.selbar b{flex:1 1 auto}
+.pbn{display:flex;gap:12px;align-items:center;background:var(--pri2);border:1px solid var(--priB);border-radius:14px;padding:11px 14px;margin:0 0 10px;width:100%;text-align:left;color:var(--ink);font:inherit}
+.pbn .grow{flex:1}.pbn b{display:block}.pbn small{color:var(--mut)}
+.phd{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.badge.run{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.badge.soon{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.pick{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:0 10px;margin-top:6px}
+[hidden]{display:none!important}
+textarea.inp{min-height:74px;resize:vertical;font:inherit}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -226,10 +241,14 @@ plus:'M12 5v14M5 12h14',
 lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',
 cloud:'M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 19 10a4 4 0 0 1 0 8z',
 watch:'M9 2h6l1 4H8zM8 18h8l-1 4H9zM7 6h10v12H7zM12 9v3l2 1',
+tag:'M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9zM7.5 7.5h.01',
+trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+back:'M15 5l-7 7 7 7',
+arrow:'M9 5l7 7-7 7',
 phone:'M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2'};
 const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
-const MARK=c=>`<circle cx="20" cy="20.5" r="13.1" fill="none" stroke="${c}" stroke-width="2.6"/><path d="M20 9.8l9.2 16.6H10.8z" fill="none" stroke="${c}" stroke-width="2.3" stroke-linejoin="round"/><path d="M20 13.7v12.7" stroke="${c}" stroke-width="1.7" stroke-linecap="round"/>`;
-const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-label="Onetrace logo"><defs><linearGradient id="lb${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161c29"/><stop offset="1" stop-color="#080b12"/></linearGradient><linearGradient id="lr${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4f78d6"/><stop offset=".55" stop-color="#22408f"/><stop offset="1" stop-color="#132759"/></linearGradient></defs><rect width="40" height="40" rx="9" fill="url(#lb${s})"/><circle cx="20" cy="20.5" r="13.1" fill="none" stroke="url(#lr${s})" stroke-width="2.7"/><path d="M20 9.8l9.2 16.6H10.8z" fill="none" stroke="#eef2f8" stroke-width="2.3" stroke-linejoin="round"/><path d="M20 13.7v12.7" stroke="#dfe6f2" stroke-width="1.7" stroke-linecap="round"/></svg>`;
+const MARK=c=>`<circle cx="20" cy="20" r="16.4" fill="none" stroke="${c}" stroke-width="1.5"/><path d="M20 10.4l8.6 14.9H11.4z" fill="none" stroke="${c}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/><path d="M20 10.8l2.2 14.6" fill="none" stroke="${c}" stroke-width="2.1" stroke-linecap="round"/>`;
+const logo=s=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-label="Onetrace logo"><defs><linearGradient id="lb${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#161c29"/><stop offset="1" stop-color="#080b12"/></linearGradient><linearGradient id="lr${s}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b84e0"/><stop offset=".55" stop-color="#2d4fa8"/><stop offset="1" stop-color="#1a3270"/></linearGradient></defs><rect width="40" height="40" rx="9" fill="url(#lb${s})"/><circle cx="20.2" cy="20" r="15.5" fill="none" stroke="url(#lr${s})" stroke-width="1.3"/><path d="M20.2 11l8 14H12.2z" fill="none" stroke="#eef2f8" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><path d="M20.2 11.3l2 13.9" fill="none" stroke="#eef2f8" stroke-width="1.8" stroke-linecap="round"/></svg>`;
 
 /* ---------- live data ---------- */
 const CATS=['Phones','Tablets','Wearables','TV & audio','Appliances'];
@@ -264,6 +283,8 @@ function applyBoot(b){
  if(ME.role==='manager'){MGR={id:ME.id,name:ME.name,role:'Manager'};if(!S.mgrs.find(x=>x.id===ME.id))S.mgrs.push(ME)}
  else if(!S.staff.find(x=>x.id===ME.id))S.staff=[ME];
  if(!STORES.find(x=>x.id===TS)&&STORES[0])TS=STORES[0].id;
+ PROMOS=(b.promos||[]).map(x=>({...x,id:+x.id,products:x.products||[],stores:x.stores||[]}));META=b.meta||null;
+ if(PRO&&!PROMOS.find(x=>x.id===PRO))PRO=null;
 }
 function applySync(r){
  for(const [sid,pid,day,t,q,u] of r.rows){const di=DI[day];if(di===undefined)continue;const k=sid+'|'+pid;(LOG[k]||(LOG[k]={}))[di]=[t,q,u]}
@@ -312,23 +333,35 @@ function updLive(){const b=document.querySelector('.sync');if(!b||who!=='mgr')re
 let syT=null,syBusy=false;
 function syncSoon(ms){clearTimeout(syT);syT=setTimeout(()=>sync(false).catch(()=>{}),ms||0)}
 async function sync(full){
- if(!TOK||syBusy)return;syBusy=true;
+ if(!TOK||syBusy)return;syBusy=true;let hard=false,meta=false;
  try{
   const r=await api('ot_sync',{p_token:TOK,p_since:full?null:SINCE});
   if(r.today&&r.today!==TODAY){location.reload();return}
+  const rs=r.reset??null;
+  if(!full&&RESET!==undefined&&rs!==RESET){hard=true;return}
+  RESET=rs;
+  meta=META!==null&&r.meta!=null&&r.meta!==META;
   applySync(r);SINCE=new Date(Date.parse(r.now)-8000).toISOString();cacheSave(r,full);
-  if(!PICK&&!host.innerHTML&&!busyTyping())render();else if(who)refreshBadges();
- }finally{syBusy=false}
+  if(!meta&&!PICK&&!host.innerHTML&&!busyTyping())render();else if(who)refreshBadges();
+ }finally{syBusy=false;if(hard)hardReload().catch(()=>{});else if(meta)reboot().catch(()=>{})}
+}
+/* data was deleted somewhere: drop this device's copy and load it fresh */
+async function hardReload(){
+ for(const k in LOG)delete LOG[k];for(const k in STAT)delete STAT[k];
+ CROWS=null;try{localStorage.removeItem(cKey())}catch(e){}
+ SINCE=null;RESET=undefined;
+ const b=await api('ot_boot',{p_token:TOK});applyBoot(b);
+ await sync(true);buildToday();if(!host.innerHTML&&!busyTyping())render();
 }
 function busyTyping(){const a=document.activeElement;return a&&(a.tagName==='INPUT'||a.tagName==='SELECT')}
 function refreshBadges(){const pend=S.staff.filter(x=>S.logs[x.id]?.st==='submitted').length;const e=document.querySelector('[data-t=appr]');if(e){let m=e.querySelector('em');if(pend){if(!m){m=document.createElement('em');e.appendChild(m)}m.textContent=pend}else if(m)m.remove()}}
 /* keep a copy of the year's figures on this device so the app opens fast */
 const cKey=()=>'ot-cache-'+(ME&&ME.id);
 let CROWS=null;
-function cacheLoad(){try{const c=JSON.parse(localStorage.getItem(cKey())||'null');if(c&&c.year===days[0].k){CROWS=c;applySync(c);SINCE=c.since;return true}}catch(e){}return false}
+function cacheLoad(){try{const c=JSON.parse(localStorage.getItem(cKey())||'null');if(c&&c.v===2&&c.year===days[0].k){CROWS=c;applySync(c);SINCE=c.since;RESET=c.reset;return true}}catch(e){}return false}
 function cacheSave(r,full){
- try{if(full||!CROWS)CROWS={year:days[0].k,rows:[],st:[]};
-  CROWS.rows.push(...r.rows);CROWS.st.push(...r.st);CROWS.since=SINCE;
+ try{if(full||!CROWS)CROWS={v:2,year:days[0].k,rows:[],st:[]};
+  CROWS.rows.push(...r.rows);CROWS.st.push(...r.st);CROWS.since=SINCE;CROWS.reset=RESET??null;
   if(CROWS.rows.length>60000){CROWS=null;localStorage.removeItem(cKey());return}
   localStorage.setItem(cKey(),JSON.stringify(CROWS))}catch(e){try{localStorage.removeItem(cKey())}catch(_){};CROWS=null}
 }
@@ -341,7 +374,7 @@ async function bootData(){
 }
 function signOut(silent){
  if(TOK&&!silent)api('ot_logout',{p_token:TOK}).catch(()=>{});
- TOK=null;ME=null;who=null;tab='';SINCE=null;
+ TOK=null;ME=null;who=null;tab='';SINCE=null;RESET=undefined;META=null;PROMOS=[];PRO=null;SEL=null;
  try{localStorage.removeItem('ot-session')}catch(e){}
  for(const k in LOG)delete LOG[k];for(const k in STAT)delete STAT[k];
  S={products:[],staff:[],mgrs:[],logs:{}};
@@ -382,6 +415,7 @@ function periodDef(p){
 /* ---------- state ---------- */
 let who=null,tab='',PER='mtd',FS='',FC='',LB='top',CF='',CQ='',TQ='',TS='',SETV='targets',ANP='mtd';
 let PICK=null,BUF='',DL;
+let SEL=null,PRO=null,PROMOS=[],META=null,RESET,DELQ=null,PRC=[];
 const T=$('#toast');let tT;
 function toast(m){T.textContent=m;T.hidden=false;clearTimeout(tT);tT=setTimeout(()=>T.hidden=true,3200)}
 
@@ -435,12 +469,12 @@ function shell(){
  const lg=s&&S.logs[s.id];
  const pend=S.staff.filter(x=>S.logs[x.id]?.st==='submitted').length;
  if(!isM&&!lg)return '<div class="boot"><p>Loading…</p></div>';
- const tabs=isM?[['dash','Dashboard','chart'],['ana','Analysis','flask'],['appr','Approvals','check'],['team','Team','users'],['set','Setup','sliders']]
+ const tabs=isM?[['dash','Dashboard','chart'],['ana','Analysis','flask'],['promo','Promos','tag'],['appr','Approvals','check'],['team','Team','users'],['set','Setup','sliders']]
   :[['today','Today','home'],['prods','Products','box'],['hist','History','chart'],['me','Profile','user']];
- const titles={dash:'Dashboard',ana:'Analysis',appr:'Approvals',team:'Team',set:'Setup',today:'Today',prods:'My products',hist:'My history',me:'Profile'};
+ const titles={promo:'Promotions',dash:'Dashboard',ana:'Analysis',appr:'Approvals',team:'Team',set:'Setup',today:'Today',prods:'My products',hist:'My history',me:'Profile'};
  const sub=isM?MGR.name+' · '+MGR.role:s.name+' · '+storeOf(s.store).name;
  const syncOk=isM||lg.st==='submitted'||lg.st==='approved';
- const body={dash:mDash,ana:mAna,appr:mAppr,team:mTeam,set:mSet,today:sToday,prods:sProds,hist:sHist,me:sMe}[tab]||(isM?mDash:sToday);
+ const body={promo:mPromo,dash:mDash,ana:mAna,appr:mAppr,team:mTeam,set:mSet,today:sToday,prods:sProds,hist:sHist,me:sMe}[tab]||(isM?mDash:sToday);
  return `<header class="top"><div class="in">${logo(34)}<div class="ttl"><b>${titles[tab]||''}</b><small>${esc(sub)}</small></div>
  <button class="sync ${(isM?(ONLINE&&LIVE):syncOk)?'':'wait'}" data-act="syncinfo"><i></i>${isM?(ONLINE?(LIVE?'Live':'Updating'):'Offline'):syncOk?'Sent':'Not sent'}</button>
  <button class="ib" data-act="out" aria-label="Sign out" title="Sign out">${ic('out')}</button></div></header>
@@ -560,7 +594,7 @@ function mDash(){
  if(PER==='day'&&reporting<tot)find=`Today: ${ach}% of target so far, with ${tot-reporting} of ${tot} promoters still to send their log.`;
  const lbList=(LB==='top'?people.slice(0,5):people.slice(-5).reverse());
  return `<div class="bar1"><div class="seg" role="group" aria-label="Period">${[['day','Daily'],['mtd','Month to date'],['ytd','Year to date']].map(x=>`<button data-act="per" data-p="${x[0]}" aria-pressed="${PER===x[0]}">${x[1]}</button>`).join('')}</div>${filt()}<button class="btn pri" data-act="pdf">${ic('dl')}PDF report</button></div>
- <p class="find">${esc(find)}</p>
+ ${promoBanner()}<p class="find">${esc(find)}</p>
  <div class="kpis">
   <div class="kpi"><small>Units sold</small><b>${num(A.u)}</b>${B?delta(A.u,B.u)+` <span class="mut">vs ${P.prevLabel}</span>`:`<span class="mut">target ${num(A.t)}</span>`}</div>
   <div class="kpi"><small>Sales value</small><b>Rs ${lac(A.v)}</b>${B?delta(A.v,B.v)+` <span class="mut">vs ${P.prevLabel}</span>`:`<span class="mut">avg Rs ${lac(A.v/Math.max(1,days_n))} a day</span>`}</div>
@@ -705,25 +739,144 @@ function mAppr(){
  ${lg.st==='submitted'?`<span style="display:flex;gap:8px"><button class="btn sm" data-act="back" data-id="${esc(s.id)}">Send back</button><button class="btn sm pri" data-act="appr" data-id="${esc(s.id)}">Approve</button></span>`:lg.st==='approved'?`<button class="btn sm" data-act="unappr" data-id="${esc(s.id)}">Reopen</button>`:''}</div></section>`}).join('')}</div>`;
 }
 
+/* ---------- manager: promotions ---------- */
+const d0=Date.parse(days[0].k);
+const dIx=k=>Math.round((Date.parse(k)-d0)/864e5);
+const fmtD=k=>{const x=new Date(k+'T00:00:00');return x.getDate()+' '+MON[x.getMonth()]+' '+x.getFullYear()};
+const pState=p=>p.from>TODAY?'soon':p.to<TODAY?'end':'run';
+const pStateL={soon:'Upcoming',run:'Running',end:'Ended'};
+const pScope=p=>(p.stores.length?p.stores.length+' store'+(p.stores.length>1?'s':''):'All stores')+' · '+(p.products.length?p.products.length+' product'+(p.products.length>1?'s':''):'All products');
+function aggP(idx,p){
+ const A={u:0,t:0,v:0,s:0,st:{},sf:{},pr:{}};
+ const add=(o,k,u,t,v)=>{const r=o[k]||(o[k]={u:0,t:0,v:0});r.u+=u;r.t+=t;r.v+=v};
+ if(!idx.length)return A;
+ for(const s of S.staff){if(p.stores.length&&!p.stores.includes(s.store))continue;
+  for(const pid of s.prods){if(p.products.length&&!p.products.includes(pid))continue;const pr=prod(pid);if(!pr)continue;
+   for(const di of idx){const x=val(s,pr,di),v=x.u*pr.price;A.u+=x.u;A.t+=x.t;A.v+=v;A.s+=x.s;add(A.st,s.store,x.u,x.t,v);add(A.sf,s.id,x.u,x.t,v);add(A.pr,pid,x.u,x.t,v)}}}
+ return A;
+}
+function dayUnits(idx,p){const out=idx.map(()=>0);
+ for(const s of S.staff){if(p.stores.length&&!p.stores.includes(s.store))continue;
+  for(const pid of s.prods){if(p.products.length&&!p.products.includes(pid))continue;const pr=prod(pid);if(!pr)continue;
+   idx.forEach((di,j)=>{out[j]+=val(s,pr,di).u})}}
+ return out}
+function promoCalc(p){
+ const fi=dIx(p.from),ti=dIx(p.to),L=ti-fi+1,st=pState(p);
+ const dI=range(fi,Math.min(ti,TI)),n=dI.length;
+ const bI=n?range(fi-n,fi-1):[],nb=bI.length;
+ const aI=st==='end'?range(ti+1,Math.min(TI,ti+Math.min(L,14))):[];
+ const Dg=aggP(dI,p),Bg=aggP(bI,p);
+ const ad=n?Dg.u/n:0,ab=nb?Bg.u/nb:0;
+ const up=n&&nb&&ab>0?(ad/ab-1)*100:null;
+ const extra=n&&nb?Math.round((ad-ab)*n):null;
+ return {p,st,L,fi,ti,dI,bI,aI,n,nb,D:Dg,B:Bg,ad,ab,up,extra,vb:nb?Bg.v/nb*n:0,partial:nb<n&&n>0};
+}
+const upTxt=u=>u==null?'n/a':(u>=0?'+':'')+u.toFixed(1)+'%';
+const upCls=u=>u==null?'mut':u>=0?'ok':'bad';
+function promoBanner(){
+ const r=PROMOS.filter(p=>pState(p)==='run').slice(0,3);if(!r.length)return '';
+ return r.map(p=>{const c=promoCalc(p);return `<button class="pbn" data-act="openpromo" data-id="${p.id}">${ic('tag')}<span class="grow"><b>Running now: ${esc(p.name)}</b><small>Until ${fmtD(p.to)} · ${c.up==null?'uplift shows after day one':'uplift so far '+upTxt(c.up)}</small></span>${ic('arrow')}</button>`}).join('');
+}
+function mPromo(){const p=PRO&&PROMOS.find(x=>x.id===PRO);return p?promoDetail(p):promoList()}
+function promoList(){
+ const L=PROMOS.map(promoCalc).sort((a,b)=>(b.up??-1e9)-(a.up??-1e9));
+ return `<div class="bar1"><p class="mut" style="flex:1 1 220px;margin:0">Ranked by uplift: units a day during each promotion against the same number of days just before it.</p>${PROMOS.length?selBtn('promos'):''}<button class="btn pri" data-act="editpromo" data-id="">${ic('plus')}New promotion</button></div>${selBar('promos')}
+ <div class="list">${L.map((c,i)=>{const p=c.p;return `<button class="row" ${rowAct('promos','openpromo')} data-id="${p.id}">${tick('promos',p.id)}<span class="av">${c.up!=null&&c.st!=='soon'?i+1:ic('tag')}</span><span class="grow"><b>${esc(p.name)}</b><small>${fmtD(p.from)} to ${fmtD(p.to)} · ${esc(pScope(p))}</small><span class="badge ${c.st}" style="margin-top:4px">${pStateL[c.st]}</span></span><span style="text-align:right"><b class="${upCls(c.up)}">${c.st==='soon'?'':upTxt(c.up)}</b><small>${c.st==='soon'?'starts '+fmtD(p.from):num(c.D.u)+' units'}</small></span></button>`}).join('')
+ ||`<section class="card"><h3>No promotions yet</h3><p class="mut">Add a promotion with its dates, and the stores and products it covers. Onetrace then shows how many more units were sold while it ran.</p></section>`}</div>
+ <p class="note">Only this year's sales count. A promotion that started early in January has fewer days before it to compare with.</p>`;
+}
+function promoDetail(p){
+ const c=promoCalc(p);
+ const rows=(o,ob,nameFn)=>Object.entries(o).map(([k,r])=>{const b=(ob[k]||{u:0}).u;const ad=c.n?r.u/c.n:0,ab=c.nb?b/c.nb:0;return {k,name:nameFn(k),u:r.u,b,v:r.v,t:r.t,up:ab>0?(ad/ab-1)*100:null}}).sort((a,b)=>b.u-a.u);
+ const pr=rows(c.D.pr,c.B.pr,k=>(prod(k)||{name:k}).name),st=rows(c.D.st,c.B.st,k=>sName(k)),sf=rows(c.D.sf,c.B.sf,k=>{const x=staff(k);return x?x.name:k});
+ const all=[...c.bI.map(i=>[i,'b']),...c.dI.map(i=>[i,'d']),...c.aI.map(i=>[i,'a'])];
+ const du=dayUnits(all.map(x=>x[0]),p);PRC=all.map((x,j)=>({l:days[x[0]].dd+' '+MON[days[x[0]].m],u:du[j],ph:x[1]}));
+ PRC.ab=c.ab;PRC.ad=c.ad;
+ let find;
+ if(c.st==='soon')find=`This promotion starts on ${fmtD(p.from)}. Results show here once it begins.`;
+ else if(!c.n)find='This promotion is outside this year, so there are no sales to show.';
+ else if(!c.nb)find=`The team sold ${num(c.D.u)} units in ${c.n} day${c.n>1?'s':''}. There's no sales data this year from before it started, so uplift can't be worked out.`;
+ else find=`${c.st==='run'?'So far, the':'The'} team sold ${(c.ad).toFixed(1)} units a day during the promotion against ${(c.ab).toFixed(1)} a day in the ${c.nb} days before: ${c.up==null?'no sales before to compare with':upTxt(c.up)+(c.extra!=null?', about '+num(Math.abs(c.extra))+(c.extra>=0?' extra':' fewer')+' units':'')}.`;
+ const tb=(h,list)=>`<section class="card"><h3>${h}</h3><div class="tw"><table class="stack"><thead><tr><th>${h.replace('By ','').replace(/^./,x=>x.toUpperCase())}</th><th class="n">Before</th><th class="n">During</th><th class="n">Uplift</th><th class="n">Value</th></tr></thead><tbody>${list.map(r=>`<tr><td>${esc(r.name)}</td><td class="n">${num(r.b)}</td><td class="n"><b>${num(r.u)}</b></td><td class="n ${upCls(r.up)}">${upTxt(r.up)}</td><td class="n">Rs ${lac(r.v)}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">No sales yet.</td></tr>'}</tbody></table></div></section>`;
+ const ach=pct(c.D.u,c.D.t);
+ return `<div class="bar1"><button class="btn" data-act="promoback">${ic('back')}All promotions</button><span style="flex:1"></span><button class="btn" data-act="editpromo" data-id="${p.id}">Edit</button><button class="btn pri" data-act="promopdf">${ic('dl')}PDF</button></div>
+ <section class="card" style="margin-bottom:12px"><div class="phd"><div><h2>${esc(p.name)}</h2><small class="mut">${fmtD(p.from)} to ${fmtD(p.to)} · ${c.L} day${c.L>1?'s':''} · ${esc(pScope(p))}</small></div><span class="badge ${c.st}">${pStateL[c.st]}</span></div>${p.descr?`<p style="margin-top:8px">${esc(p.descr)}</p>`:''}</section>
+ <p class="find">${esc(find)}</p>
+ <div class="kpis">
+  <div class="kpi"><small>Units during</small><b>${num(c.D.u)}</b><span class="mut">${c.n} day${c.n===1?'':'s'}${c.st==='run'?' so far':''}</span></div>
+  <div class="kpi"><small>Units a day</small><b>${c.ad.toFixed(1)}</b><span class="mut">${c.nb?c.ab.toFixed(1)+' a day before':'no days before'}</span></div>
+  <div class="kpi"><small>Uplift</small><b class="${upCls(c.up)}">${upTxt(c.up)}</b><span class="mut">vs ${c.nb} days before</span></div>
+  <div class="kpi"><small>Extra units</small><b class="${upCls(c.extra)}">${c.extra==null?'n/a':(c.extra>=0?'+':'')+num(c.extra)}</b><span class="mut">against the days before</span></div>
+  <div class="kpi"><small>Sales value</small><b>Rs ${lac(c.D.v)}</b>${c.nb?delta(c.D.v,c.vb)+' <span class="mut">vs before</span>':'<span class="mut">during</span>'}</div>
+  <div class="kpi"><small>Achievement</small><b class="${tone(ach)}">${ach}%</b><span class="mut">of target during</span></div>
+ </div>
+ <div class="dg">
+  <section class="card w"><header><h3>Units a day: before, during and after</h3><span class="legend"><span><i style="background:var(--mut)"></i>Before</span><span><i style="background:var(--pri)"></i>During</span><span><i style="background:var(--c2)"></i>After</span></span></header><svg class="chart" id="promo" height="230" role="img" aria-label="Promotion daily units chart"></svg><p class="note">Dashed lines show the average a day before and during.${c.partial?' Fewer days were available before it, so the before average uses '+c.nb+'.':''}</p></section>
+  ${tb('By product',pr)}${tb('By store',st)}${tb('By promoter',sf)}
+ </div>`;
+}
+function drawPromo(){
+ const el=$('#promo');if(!el)return;const w=el.clientWidth||320,h=230,pl=40,pr=12,pt=14,pb=28,n=PRC.length;
+ if(!n){el.innerHTML='';return}
+ const mx=Math.max(1,...PRC.map(x=>x.u))*1.12;const Y=v=>pt+(h-pt-pb)*(1-v/mx);
+ let g='';for(let k=0;k<=3;k++){const v=mx*k/3,y=Y(v);g+=`<line x1="${pl}" x2="${w-pr}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" text-anchor="end">${num(v)}</text>`}
+ const bw=(w-pl-pr)/n,col={b:'var(--mut)',d:'var(--pri)',a:'var(--c2)'};const step=Math.max(1,Math.ceil(n/(w<480?6:10)));
+ PRC.forEach((x,i)=>{const x0=pl+i*bw;g+=`<rect x="${x0+bw*.15}" y="${Y(x.u)}" width="${Math.max(1,bw*.7)}" height="${Math.max(0,Y(0)-Y(x.u))}" rx="${Math.min(3,bw/4)}" fill="${col[x.ph]}"><title>${x.l}: ${num(x.u)} units</title></rect>`;if(i%step===0||i===n-1)g+=`<text x="${x0+bw/2}" y="${h-8}" text-anchor="middle">${x.l}</text>`});
+ const seg=(ph,v)=>{const ix=PRC.map((x,i)=>x.ph===ph?i:-1).filter(i=>i>=0);if(!ix.length||!v)return '';return `<line x1="${pl+ix[0]*bw}" x2="${pl+(ix.at(-1)+1)*bw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ink)" stroke-width="1.6" stroke-dasharray="5 4"/>`};
+ g+=seg('b',PRC.ab)+seg('d',PRC.ad);
+ el.setAttribute('viewBox',`0 0 ${w} ${h}`);el.innerHTML=g;
+}
+function promoSheet(id){
+ const p=id?PROMOS.find(x=>x.id===+id):{id:'',name:'',descr:'',from:TODAY,to:TODAY,stores:[],products:[]};if(!p)return;
+ const aS=!p.stores.length,aP=!p.products.length;
+ const prs=CATS.map((c,i)=>{const ps=S.products.filter(x=>x.c===i);if(!ps.length)return '';return `<h3 style="margin:10px 0 2px;font-size:14px">${c}</h3>`+ps.map(x=>`<label class="chk"><input type="checkbox" data-pmp="${x.id}" ${p.products.includes(x.id)?'checked':''}>${esc(x.name)}</label>`).join('')}).join('');
+ openSheet(`<header><h2>${id?'Edit promotion':'New promotion'}</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header>
+ <div class="stack-gap"><label class="f">Name<input class="inp" id="pm-name" value="${esc(p.name)}" placeholder="For example Eid phone offer"></label>
+ <label class="f">Description<textarea class="inp" id="pm-desc" placeholder="What the offer is, and any notes">${esc(p.descr)}</textarea></label>
+ <div class="grid2"><label class="f">Starts<input class="inp" type="date" id="pm-from" value="${p.from}"></label><label class="f">Ends<input class="inp" type="date" id="pm-to" value="${p.to}"></label></div>
+ <div><label class="chk"><input type="checkbox" id="pm-allst" ${aS?'checked':''}>All stores</label><div class="pick" id="pm-st" ${aS?'hidden':''}>${STORES.map(x=>`<label class="chk"><input type="checkbox" data-pms="${esc(x.id)}" ${p.stores.includes(x.id)?'checked':''}>${esc(x.name)}, ${esc(x.city)}</label>`).join('')}</div></div>
+ <div><label class="chk"><input type="checkbox" id="pm-allpr" ${aP?'checked':''}>All products</label><div class="pick" id="pm-pr" ${aP?'hidden':''}>${prs}</div></div>
+ <button class="btn pri" style="width:100%" data-act="promosave" data-id="${p.id}">Save promotion</button>
+ ${id?`<button class="btn danger" style="width:100%" data-act="delone" data-k="promos" data-id="${p.id}">${ic('trash')}Delete promotion</button>`:''}</div>`);
+}
+
 /* ---------- manager: team ---------- */
 function mTeam(){
- return `<div class="bar1"><input class="inp" id="tq" placeholder="Search name, ID or store" value="${esc(TQ)}" style="flex:1 1 220px"><button class="btn pri" data-act="addstaff">${ic('plus')}Add person</button></div><div class="list" id="tlist">${teamList()}</div>
- <h3 style="margin:20px 0 8px">Managers</h3><div class="list">${S.mgrs.map(m=>`<button class="row" data-act="staff" data-id="${esc(m.id)}"><span class="av m">${esc(ini(m.name))}</span><span class="grow"><b>${esc(m.name)}</b><small>${esc(m.id)} · manager${m.active?'':' · switched off'}</small></span></button>`).join('')}</div>`;
+ return `<div class="bar1"><input class="inp" id="tq" placeholder="Search name, ID or store" value="${esc(TQ)}" style="flex:1 1 220px">${selBtn('staff')}<button class="btn pri" data-act="addstaff">${ic('plus')}Add person</button></div>${selBar('staff')}<div class="list" id="tlist">${teamList()}</div>
+ <h3 style="margin:20px 0 8px">Managers</h3><div class="list">${S.mgrs.map(m=>`<button class="row" data-act="staff" data-id="${esc(m.id)}"><span class="av m">${esc(ini(m.name))}</span><span class="grow"><b>${esc(m.name)}</b><small>${esc(m.id)} · manager${m.active?'':' · removed'}</small></span></button>`).join('')}</div>`;
+}
+/* select mode for bulk delete */
+const SELN={staff:'people',stores:'stores',products:'products',promos:'promotions'},SEL1={staff:'person',stores:'store',products:'product',promos:'promotion'};
+const inSel=k=>SEL&&SEL.k===k;
+const selBtn=k=>inSel(k)?'':`<button class="btn" data-act="selstart" data-k="${k}">${ic('check')}Select</button>`;
+const tick=(k,id)=>inSel(k)?`<span class="tick ${SEL.ids.has(String(id))?'on':''}"></span>`:'';
+const rowAct=(k,a)=>inSel(k)?`data-act="tick" data-k="${k}"`:`data-act="${a}"`;
+function selIds(k){
+ if(k==='staff'){const q=TQ.toLowerCase();return S.staff.filter(s=>!q||(s.name+' '+s.id+' '+sName(s.store)).toLowerCase().includes(q)).map(s=>s.id)}
+ if(k==='stores')return STORES.map(x=>x.id);
+ if(k==='products'){const q=CQ.toLowerCase();return S.products.filter(p=>(CF===''||p.c===+CF)&&(!q||p.name.toLowerCase().includes(q))).map(p=>p.id)}
+ return PROMOS.map(x=>String(x.id));
+}
+function selBar(k){
+ if(!inSel(k))return '';const n=SEL.ids.size,all=selIds(k);const every=all.length&&all.every(i=>SEL.ids.has(String(i)));
+ return `<div class="selbar"><b>${n} ${n===1?SEL1[k]:SELN[k]} selected</b><button class="btn sm" data-act="selall" data-k="${k}">${every?'Clear all':'Select all'}</button><button class="btn sm danger" data-act="seldel" data-k="${k}" ${n?'':'disabled'}>${ic('trash')}Delete${n?' ('+n+')':''}</button><button class="btn sm" data-act="selend">Done</button></div>`;
 }
 function teamList(){
  const A=agg(mIdx(CM),'','');const q=TQ.toLowerCase();
  return S.staff.filter(s=>!q||(s.name+' '+s.id+' '+sName(s.store)).toLowerCase().includes(q)).map(s=>{const r=A.sf[s.id]||{u:0,t:0};const p=pct(r.u,r.t);const lg=S.logs[s.id]||{st:'none'};
- return `<button class="row" data-act="staff" data-id="${esc(s.id)}"><span class="av">${esc(ini(s.name))}</span><span class="grow"><b>${esc(s.name)}</b><small>${esc(s.id)} · ${esc(sName(s.store))} · ${s.prods.length} products</small><span class="mini"><i style="width:${Math.min(p/1.3,100)}%;background:${toneVar(p)}"></i></span></span><span style="text-align:right"><b class="${tone(p)}">${p}%</b><small>this month</small><br>${s.active?`<span class="badge b-${lg.st}" style="margin-top:4px">${{none:'No log',draft:'Draft',submitted:'Waiting',approved:'Approved'}[lg.st]}</span>`:'<span class="badge off" style="margin-top:4px">Switched off</span>'}</span></button>`}).join('')||'<p class="mut">No one matches that search.</p>';
+ return `<button class="row" ${rowAct('staff','staff')} data-id="${esc(s.id)}">${tick('staff',s.id)}<span class="av">${esc(ini(s.name))}</span><span class="grow"><b>${esc(s.name)}</b><small>${esc(s.id)} · ${esc(sName(s.store))} · ${s.prods.length} products</small><span class="mini"><i style="width:${Math.min(p/1.3,100)}%;background:${toneVar(p)}"></i></span></span><span style="text-align:right"><b class="${tone(p)}">${p}%</b><small>this month</small><br>${s.active?`<span class="badge b-${lg.st}" style="margin-top:4px">${{none:'No log',draft:'Draft',submitted:'Waiting',approved:'Approved'}[lg.st]}</span>`:'<span class="badge off" style="margin-top:4px">Removed</span>'}</span></button>`}).join('')||'<p class="mut">No one matches that search.</p>';
 }
 function staffSheet(id,newPin){
  const s=staff(id);if(!s)return;const isP=s.role==='promoter';
  const byCat=CATS.map((c,i)=>{const ps=S.products.filter(p=>p.c===i&&(p.active!==false||s.prods.includes(p.id)));if(!ps.length)return '';return `<h3 style="margin:14px 0 4px">${c}</h3>`+ps.map(p=>`<label class="chk"><input type="checkbox" id="as-${esc(s.id)}-${p.id}" data-as="${esc(s.id)}|${p.id}" ${s.prods.includes(p.id)?'checked':''}>${esc(p.name)}</label>`).join('')}).join('');
  openSheet(`<header><h2>${esc(s.name)}</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header>
- <div class="grid2"><div><small>Employee ID</small><br><b>${esc(s.id)}</b></div><div><small>Role</small><br><b>${isP?'Promoter':'Manager'}${s.active?'':' (switched off)'}</b></div></div>
+ <div class="grid2"><div><small>Employee ID</small><br><b>${esc(s.id)}</b></div><div><small>Role</small><br><b>${isP?'Promoter':'Manager'}${s.active?'':' (removed)'}</b></div></div>
  <section class="card" style="margin-top:14px"><h3>PIN</h3>${newPin?`<p>New PIN: <b style="font-size:22px;letter-spacing:3px">${newPin}</b></p><p class="note">Share it with ${esc(s.name.split(' ')[0])} in person. It won't be shown again, and they choose their own PIN at the next sign-in.</p>`:`<p class="mut">Stored only as a one-way hash. If it's forgotten, reset it.</p>`}
  <button class="btn sm" style="margin-top:10px" data-act="resetpin" data-id="${esc(s.id)}">Reset PIN</button></section>
  <section class="card" style="margin-top:10px"><h3>Details</h3><div class="stack-gap"><label class="f">Name<input class="inp" id="ss-name" value="${esc(s.name)}"></label><label class="f">Store<select class="sel" id="ss-store">${STORES.map(x=>`<option value="${x.id}" ${s.store===x.id?'selected':''}>${esc(x.name)}, ${esc(x.city)}</option>`).join('')}</select></label>
- <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-act="movestaff" data-id="${esc(s.id)}">Save details</button>${s.id===MGR.id?'':`<button class="btn sm" data-act="togglestaff" data-id="${esc(s.id)}">${s.active?'Switch off account':'Switch account back on'}</button>`}</div></div></section>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" data-act="movestaff" data-id="${esc(s.id)}">Save details</button></div></div></section>
+ ${s.id===MGR.id?'':`<section class="card" style="margin-top:10px"><h3>Remove or delete</h3><p class="mut">${s.active?'Remove keeps their past sales in the reports, but they can no longer sign in.':'Removed. Their past sales stay in the reports. Bring them back to let them sign in again.'} Delete takes them and all their sales off for good.</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn sm" data-act="togglestaff" data-id="${esc(s.id)}">${s.active?'Remove, keep past sales':'Bring back'}</button><button class="btn sm danger" data-act="delone" data-k="staff" data-id="${esc(s.id)}">${ic('trash')}Delete for good</button></div></section>`}
  ${isP?`<section style="margin-top:10px"><h3>Assigned products (${s.prods.length})</h3><p class="note" style="margin-top:2px">Tick to assign. The promoter's phone updates right away.</p>${byCat}</section>`:''}`);
 }
 function addSheet(created){
@@ -750,7 +903,7 @@ function mTargets(){
  <div class="grid2" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">${list.map(s=>`<section class="card"><h3>${esc(s.name)}</h3><div class="tg h"><span>Product</span><span>Target</span><span>System qty</span></div>${s.prods.map(pid=>{const p=prod(pid);if(!p)return '';const tt=todayT(s,p);const k=s.id+'|'+p.id,pe=PENDT[k]||{};return `<div class="tg"><span>${esc(p.name)}</span><input type="number" inputmode="numeric" min="0" id="tt-${esc(s.id)}-${p.id}" data-k="${esc(k)}" data-kind="t" value="${pe.t??tt.t}" aria-label="Target for ${esc(p.name)}"><input type="number" inputmode="numeric" min="0" id="ts-${esc(s.id)}-${p.id}" data-k="${esc(k)}" data-kind="s" value="${pe.q??tt.s}" aria-label="System qty for ${esc(p.name)}"></div>`}).join('')||'<p class="mut">No products assigned yet.</p>'}</section>`).join('')||'<p class="mut">No promoters at this store yet.</p>'}</div>`;
 }
 function mStores(){
- return `<div class="bar1"><button class="btn pri" data-act="edits" data-id="">${ic('plus')}Add store</button></div><div class="list">${STORES.map(x=>{const n=S.staff.filter(s=>s.store===x.id&&s.active).length;return `<button class="row" data-act="edits" data-id="${esc(x.id)}"><span class="av">${ic('home')}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(x.id)} · ${esc(x.city)} · ${n} promoter${n===1?'':'s'}${x.active?'':' · closed'}</small></span></button>`}).join('')||'<p class="mut">No stores yet.</p>'}</div>`;
+ return `<div class="bar1">${selBtn('stores')}<button class="btn pri" data-act="edits" data-id="">${ic('plus')}Add store</button></div>${selBar('stores')}<div class="list">${STORES.map(x=>{const n=S.staff.filter(s=>s.store===x.id&&s.active).length;return `<button class="row" ${rowAct('stores','edits')} data-id="${esc(x.id)}">${tick('stores',x.id)}<span class="av">${ic('home')}</span><span class="grow"><b>${esc(x.name)}</b><small>${esc(x.id)} · ${esc(x.city)} · ${n} promoter${n===1?'':'s'}${x.active?'':' · closed'}</small></span></button>`}).join('')||'<p class="mut">No stores yet.</p>'}</div>`;
 }
 function storeSheet(id){
  const x=id?storeOf(id):{id:'',name:'',city:'',active:true};
@@ -758,11 +911,13 @@ function storeSheet(id){
  <div class="stack-gap"><label class="f">Store code<input class="inp" id="es-id" value="${esc(x.id)}" ${id?'disabled':''} placeholder="For example LHR-XYZ" autocapitalize="characters"></label>
  <label class="f">Store name<input class="inp" id="es-name" value="${esc(x.name)}"></label><label class="f">City<input class="inp" id="es-city" value="${esc(x.city)}"></label>
  ${id?`<label class="chk"><input type="checkbox" id="es-act" ${x.active?'checked':''}>Store is open</label>`:''}
- <button class="btn pri" style="width:100%" data-act="saves" data-id="${esc(x.id)}">Save store</button></div>`);
+ <button class="btn pri" style="width:100%" data-act="saves" data-id="${esc(x.id)}">Save store</button>
+ ${id?`<button class="btn danger" style="width:100%" data-act="delone" data-k="stores" data-id="${esc(x.id)}">${ic('trash')}Delete store</button>`:''}</div>`);
 }
 function mAcct(){
  return `<div class="narrow stack-gap"><section class="card"><div style="display:flex;gap:14px;align-items:center"><span class="av m" style="width:56px;height:56px;font-size:20px">${esc(ini(MGR.name))}</span><div><h2>${esc(MGR.name)}</h2><small>${esc(MGR.id)} · Manager</small></div></div></section>
  ${extrasHTML()}
+ <section class="card"><h3>Clear sales data</h3><p class="mut">Remove sales logs for a date range, or all of them. People, stores, products and promotions stay.</p><button class="btn danger" style="margin-top:12px" data-act="clearsheet">${ic('trash')}Clear sales data</button></section>
  <section class="card"><h3>Share the app</h3><p class="mut">Send promoters this link. It opens Onetrace already connected, so they only need their ID and PIN.</p><div class="cp" style="margin-top:10px"><code>${esc(shareLink())}</code><button class="btn sm" data-act="copy" data-v="${esc(shareLink())}">Copy link</button></div></section>
  <button class="btn" style="width:100%" data-act="out">${ic('out')}Sign out</button></div>`;
 }
@@ -781,13 +936,13 @@ let FORCEPIN=false;
 
 function mCat(){
  return `<div class="chips">${['All',...CATS].map((c,i)=>{const v=i?String(i-1):'';return `<button data-act="cf" data-v="${v}" aria-pressed="${CF===v}">${c} <span class="mut">${i?S.products.filter(p=>p.c===i-1).length:S.products.length}</span></button>`}).join('')}</div>
- <div class="bar1"><input class="inp" id="cq" placeholder="Search products" value="${esc(CQ)}" style="flex:1 1 220px"><button class="btn pri" data-act="editp" data-id="">${ic('plus')}Add product</button></div>
- <div class="list" id="clist">${catList()}</div><p class="note">Edit any product, or switch off ones you no longer sell.</p>`;
+ <div class="bar1"><input class="inp" id="cq" placeholder="Search products" value="${esc(CQ)}" style="flex:1 1 220px">${selBtn('products')}<button class="btn pri" data-act="editp" data-id="">${ic('plus')}Add product</button></div>${selBar('products')}
+ <div class="list" id="clist">${catList()}</div><p class="note">Edit any product, switch off ones you no longer sell, or delete them with their sales.</p>`;
 }
 function catList(){
  const q=CQ.toLowerCase();
  return S.products.filter(p=>(CF===''||p.c===+CF)&&(!q||p.name.toLowerCase().includes(q))).map(p=>{const n=S.staff.filter(s=>s.active&&s.prods.includes(p.id)).length;
- return `<button class="row" data-act="editp" data-id="${p.id}"><span class="av" style="background:color-mix(in srgb,${CC[p.c]} 18%,transparent);color:${CC[p.c]}">${CATS[p.c][0]}</span><span class="grow"><b>${esc(p.name)}</b><small>${esc(p.id)} · ${CATS[p.c]} · base target ${p.t} a day · ${n} promoter${n===1?'':'s'}${p.active===false?' · switched off':''}</small></span><b style="white-space:nowrap">Rs ${num(p.price)}</b></button>`}).join('')||'<p class="mut">No products match.</p>';
+ return `<button class="row" ${rowAct('products','editp')} data-id="${p.id}">${tick('products',p.id)}<span class="av" style="background:color-mix(in srgb,${CC[p.c]} 18%,transparent);color:${CC[p.c]}">${CATS[p.c][0]}</span><span class="grow"><b>${esc(p.name)}</b><small>${esc(p.id)} · ${CATS[p.c]} · base target ${p.t} a day · ${n} promoter${n===1?'':'s'}${p.active===false?' · switched off':''}</small></span><b style="white-space:nowrap">Rs ${num(p.price)}</b></button>`}).join('')||'<p class="mut">No products match.</p>';
 }
 function editSheet(id){
  const p=id?prod(id):{id:'',name:'',c:+(CF||0),price:0,t:1};
@@ -796,21 +951,49 @@ function editSheet(id){
  <label class="f">Category<select class="sel" id="ep-cat">${CATS.map((c,i)=>`<option value="${i}" ${p.c===i?'selected':''}>${c}</option>`).join('')}</select></label>
  <div class="grid2"><label class="f">Price (Rs)<input class="inp" id="ep-price" type="number" inputmode="numeric" value="${p.price}"></label><label class="f">Base daily target<input class="inp" id="ep-t" type="number" inputmode="numeric" min="1" value="${p.t}"></label></div>
  ${id?`<label class="chk"><input type="checkbox" id="ep-act" ${p.active!==false?'checked':''}>Still on sale</label>`:''}
- <button class="btn pri" style="width:100%" data-act="savep" data-id="${esc(p.id)}">Save product</button></div>`);
+ <button class="btn pri" style="width:100%" data-act="savep" data-id="${esc(p.id)}">Save product</button>
+ ${id?`<button class="btn danger" style="width:100%" data-act="delone" data-k="products" data-id="${esc(p.id)}">${ic('trash')}Delete product</button>`:''}</div>`);
 }
 
 /* ---------- sheet helpers ---------- */
 const host=$('#sheetHost');
 function openSheet(h){host.innerHTML=`<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true">${h}</div></div>`}
 function closeSheet(){host.innerHTML='';PICK=null;BUF='';FORCEPIN=false}
+function delName(k,id){if(k==='staff'){const x=staff(id);return x?x.name+' ('+x.id+')':id}if(k==='stores')return sName(id);if(k==='products'){const x=prod(id);return x?x.name:id}const x=PROMOS.find(y=>String(y.id)===String(id));return x?x.name:id}
+function delSheet(k,ids){
+ ids=ids.map(String);DELQ={k,ids};const n=ids.length,many=n>1;
+ const names=ids.slice(0,6).map(i=>`<li>${esc(delName(k,i))}</li>`).join('')+(n>6?`<li>and ${n-6} more</li>`:'');
+ let msg='',extra='';
+ if(k==='staff')msg=`This deletes ${many?'these people':'this person'} with all ${many?'their':'their'} sales, targets and product lists, for good. The dashboard then counts only the people left. To keep past sales, use Remove instead.`;
+ if(k==='products')msg=`This deletes ${many?'these products':'this product'} from every promoter and from promotions, with all ${many?'their':'its'} sales, for good.`;
+ if(k==='promos')msg=`This deletes ${many?'these promotions':'this promotion'}. Sales figures are not touched.`;
+ if(k==='stores'){
+  const ppl=[...S.staff,...S.mgrs].filter(x=>ids.includes(x.store));const rest=STORES.filter(x=>!ids.includes(x.id));
+  msg=`This deletes ${many?'these stores':'this store'}. Sales stay with the people who made them.`;
+  if(ppl.length)extra=rest.length?`<label class="f">${ppl.length} ${ppl.length===1?'person works':'people work'} here. Move them to<select class="sel" id="dl-move">${rest.map(x=>`<option value="${x.id}">${esc(x.name)}, ${esc(x.city)}</option>`).join('')}</select></label>`:`<p class="bad">${ppl.length} ${ppl.length===1?'person works':'people work'} here and there's no other store to move them to. Add another store first.</p>`;
+ }
+ openSheet(`<header><h2>${many?`Delete ${n} ${SELN[k]}?`:`Delete this ${SEL1[k]}?`}</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header>
+ <div class="stack-gap"><ul style="margin:0;padding-left:18px">${names}</ul><p>${msg}</p>${extra}
+ ${many?`<label class="f">Your PIN, to confirm<input class="inp" id="dl-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>`:''}
+ <button class="btn danger" style="width:100%" data-act="dodel">${ic('trash')}Delete${many?' '+n:''} for good</button><button class="btn" style="width:100%" data-act="close">Keep</button></div>`);
+}
+function clearSheet(){
+ const f=days.find(d=>d.m===CM).k;
+ openSheet(`<header><h2>Clear sales data</h2><button class="ib" data-act="close" aria-label="Close">${ic('x')}</button></header>
+ <div class="stack-gap"><label class="f">What to clear<select class="sel" id="clr-m"><option value="range">Sales between two dates</option><option value="all">All sales data</option></select></label>
+ <div class="grid2" id="clr-dates"><label class="f">From<input class="inp" type="date" id="clr-f" value="${f}"></label><label class="f">To<input class="inp" type="date" id="clr-t" value="${TODAY}"></label></div>
+ <p class="mut">This deletes the sales logs, approvals and day targets in that period for good. People, stores, products and promotions stay.</p>
+ <label class="f">Your PIN, to confirm<input class="inp" id="clr-pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password"></label>
+ <button class="btn danger" style="width:100%" data-act="doclear">${ic('trash')}Clear sales data</button></div>`);
+}
 
 /* ---------- render ---------- */
-const ro=new ResizeObserver(()=>{drawTrend();drawScatter();drawPareto()});
+const ro=new ResizeObserver(()=>{drawTrend();drawScatter();drawPareto();drawPromo()});
 function render(){
  $('#app').innerHTML=who?shell():loginView();
  ro.disconnect();
- for(const id of ['trend','scatter','pareto']){const e=document.getElementById(id);if(e)ro.observe(e)}
- drawTrend();drawScatter();drawPareto();
+ for(const id of ['trend','scatter','pareto','promo']){const e=document.getElementById(id);if(e)ro.observe(e)}
+ drawTrend();drawScatter();drawPareto();drawPromo();
  if(who==='mgr')getPdf().catch(()=>{});
 }
 function rerenderMain(){const m=$('#main');if(!m){render();return}render()}
@@ -826,9 +1009,7 @@ async function exportPdf(btn){
   const per=who&&tab==='ana'?(ANP==='mtd'?'mtd':'ytd'):PER;const P=periodDef(per),A=agg(P.idx,FS,FC);
   const doc=new J({unit:'pt',format:'a4'});const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
   const flt=(FS?sName(FS):'All stores')+' | '+(FC!==''?CATS[+FC]:'All categories');
-  doc.setFillColor(42,55,71);doc.rect(0,0,W,92,'F');
-  doc.setFillColor(79,111,156);doc.roundedRect(36,26,40,40,9,9,'F');doc.setDrawColor(255,255,255);doc.setLineWidth(3);doc.line(44,56,51,47);doc.line(51,47,56,53);doc.line(56,53,66,40);
-  doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text('Onetrace performance report',88,48);
+  pdfHead(doc,W,'Onetrace performance report');
   doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(P.label+' to '+prettyDay(TI)+' '+D.getFullYear()+'  |  '+flt,88,66);
   doc.text('Generated '+new Date().toLocaleString('en-GB'),88,80);
   const ach=pct(A.u,A.t);const K=[['Units sold',num(A.u)],['Target units',num(A.t)],['Achievement',ach+'%'],['Sales value','Rs '+lac(A.v)],['Sell-through',pct(A.u,A.s)+'%']];
@@ -853,14 +1034,58 @@ async function exportPdf(btn){
   doc.autoTable({...tbl,startY:doc.lastAutoTable.finalY+18,head:[['#','Promoter','ID','Store','Units','Target','Ach %','Value (Rs)']],body:people.map((x,i)=>{const s=staff(x.k);return [i+1,s.name,s.id,storeOf(s.store).name,num(x.u),num(x.t),x.p+'%',num(x.v)]})});
   const prs=Object.entries(A.pr).map(([k,r])=>({k,...r,p:pct(r.u,r.t)})).sort((a,b)=>b.v-a.v);
   doc.autoTable({...tbl,startY:doc.lastAutoTable.finalY+18,head:[['Product','Category','Units','Target','Ach %','Sell-through','Value (Rs)','Share']],body:prs.map(x=>{const p=prod(x.k);return [p.name,CATS[p.c],num(x.u),num(x.t),x.p+'%',pct(x.u,x.s)+'%',num(x.v),(A.v?x.v/A.v*100:0).toFixed(1)+'%']})});
-  const pc=doc.internal.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120,130,145);doc.text('Onetrace  |  page '+i+' of '+pc,W/2,H-18,{align:'center'})}
-  const fn='onetrace-report-'+per+'-'+TODAY+'.pdf';
-  if(window.OnetraceAndroid&&OnetraceAndroid.savePdf){OnetraceAndroid.savePdf(doc.output('datauristring').split(',')[1],fn)}else doc.save(fn);
+  if(PROMOS.length){const pl=PROMOS.map(promoCalc).sort((a,b)=>(b.up??-1e9)-(a.up??-1e9));
+   doc.autoTable({...tbl,startY:doc.lastAutoTable.finalY+18,head:[['Promotion','Dates','Status','Units during','A day before','A day during','Uplift']],body:pl.map(c=>[c.p.name,fmtD(c.p.from)+' to '+fmtD(c.p.to),pStateL[c.st],num(c.D.u),c.nb?c.ab.toFixed(1):'n/a',c.n?c.ad.toFixed(1):'n/a',upTxt(c.up)])})}
+  pdfSave(doc,W,H,'onetrace-report-'+per+'-'+TODAY+'.pdf');
   toast('PDF report saved.');
  }catch(e){
   const c=e&&e.code;
   toast(c==='declined'?'PDF export cancelled.':c==='host_unavailable'?'This app cannot save files. Open the demo in a browser to save the PDF.':c==='rate_limited'?'A save is already open. Try again in a moment.':'Could not build the PDF. Check your connection and try again.');
  }finally{btn.disabled=false;btn.innerHTML=old}
+}
+
+function pdfHead(doc,W,title){
+ doc.setFillColor(15,21,34);doc.rect(0,0,W,92,'F');
+ doc.setFillColor(22,28,41);doc.roundedRect(36,26,40,40,9,9,'F');
+ doc.setDrawColor(91,132,224);doc.setLineWidth(1.3);doc.circle(56.2,46,15.5,'S');
+ doc.setDrawColor(238,242,248);doc.setLineWidth(1.8);doc.setLineJoin&&doc.setLineJoin('round');doc.setLineCap&&doc.setLineCap('round');
+ doc.triangle(56.2,37,64.2,51,48.2,51,'S');doc.line(56.2,37.3,58.2,51.2);
+ doc.setTextColor(255,255,255);doc.setFont('helvetica','bold');doc.setFontSize(19);doc.text(title,88,48);
+}
+function pdfSave(doc,W,H,fn){
+ const pc=doc.internal.getNumberOfPages();for(let i=1;i<=pc;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(120,130,145);doc.text('Onetrace  |  page '+i+' of '+pc,W/2,H-18,{align:'center'})}
+ if(window.OnetraceAndroid&&OnetraceAndroid.savePdf){OnetraceAndroid.savePdf(doc.output('datauristring').split(',')[1],fn)}else doc.save(fn);
+}
+async function exportPromoPdf(btn){
+ const p=PRO&&PROMOS.find(x=>x.id===PRO);if(!p)return;
+ btn.disabled=true;const old=btn.innerHTML;btn.textContent='Building PDF…';
+ try{
+  await getPdf();const J=window.jspdf.jsPDF;const c=promoCalc(p);
+  const doc=new J({unit:'pt',format:'a4'});const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+  pdfHead(doc,W,'Promotion report');
+  doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text(p.name+'  |  '+fmtD(p.from)+' to '+fmtD(p.to)+'  |  '+pStateL[c.st],88,66);
+  doc.text(pScope(p)+'  |  Generated '+new Date().toLocaleString('en-GB'),88,80);
+  let y=108;
+  if(p.descr){doc.setTextColor(17,25,35);doc.setFontSize(10);const ln=doc.splitTextToSize(p.descr,W-72);doc.text(ln,36,y+4);y+=ln.length*13+8}
+  const K=[['Units during',num(c.D.u)],['A day before',c.nb?c.ab.toFixed(1):'n/a'],['A day during',c.ad.toFixed(1)],['Uplift',upTxt(c.up)],['Extra units',c.extra==null?'n/a':(c.extra>=0?'+':'')+num(c.extra)],['Value during','Rs '+lac(c.D.v)]];
+  const bw=(W-72-5*8)/6;K.forEach((k,i)=>{const x=36+i*(bw+8);doc.setFillColor(234,239,245);doc.roundedRect(x,y,bw,56,6,6,'F');doc.setTextColor(83,96,115);doc.setFontSize(8.5);doc.text(k[0],x+8,y+17);doc.setTextColor(17,25,35);doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(k[1],x+8,y+42);doc.setFont('helvetica','normal')});
+  y+=88;doc.setTextColor(17,25,35);doc.setFont('helvetica','bold');doc.setFontSize(12);doc.text('Units a day: before, during and after',36,y);doc.setFont('helvetica','normal');
+  const ch=120,cx=36,cw=W-72,cy=y+12,n=PRC.length;const mx=Math.max(1,...PRC.map(x=>x.u))*1.1;const cbw=cw/Math.max(1,n);
+  doc.setDrawColor(210,218,228);doc.setLineWidth(.5);doc.line(cx,cy+ch,cx+cw,cy+ch);
+  const col={b:[160,170,185],d:[45,104,212],a:[60,170,190]};const step=Math.max(1,Math.ceil(n/16));
+  PRC.forEach((x,i)=>{const bh=x.u/mx*ch,bx=cx+i*cbw;doc.setFillColor(...col[x.ph]);doc.rect(bx+cbw*.15,cy+ch-bh,cbw*.7,bh,'F');if(i%step===0){doc.setFontSize(7);doc.setTextColor(83,96,115);doc.text(x.l,bx+cbw/2,cy+ch+10,{align:'center'})}});
+  doc.setFontSize(8);doc.setTextColor(83,96,115);doc.text('Grey: before.  Blue: during.  Teal: after.',cx,cy+ch+22);
+  y=cy+ch+40;
+  const tbl={theme:'striped',headStyles:{fillColor:[22,32,58]},styles:{fontSize:8.5,cellPadding:4},margin:{left:36,right:36}};
+  const rows=(o,ob,nm)=>Object.entries(o).map(([k,r])=>{const b=(ob[k]||{u:0}).u;const ad=c.n?r.u/c.n:0,ab=c.nb?b/c.nb:0;return [nm(k),num(b),num(r.u),upTxt(ab>0?(ad/ab-1)*100:null),num(r.v)]}).sort((a,b)=>+String(b[2]).replace(/,/g,'')-+String(a[2]).replace(/,/g,''));
+  doc.autoTable({...tbl,startY:y,head:[['Product','Units before','Units during','Uplift','Value during (Rs)']],body:rows(c.D.pr,c.B.pr,k=>(prod(k)||{name:k}).name)});
+  doc.autoTable({...tbl,startY:doc.lastAutoTable.finalY+18,head:[['Store','Units before','Units during','Uplift','Value during (Rs)']],body:rows(c.D.st,c.B.st,k=>sName(k))});
+  doc.autoTable({...tbl,startY:doc.lastAutoTable.finalY+18,head:[['Promoter','Units before','Units during','Uplift','Value during (Rs)']],body:rows(c.D.sf,c.B.sf,k=>{const x=staff(k);return x?x.name:k})});
+  doc.setFontSize(8);doc.setTextColor(120,130,145);doc.text('Uplift compares units a day during the promotion with the same number of days just before it ('+c.nb+' days). Only this year\'s sales count.',36,doc.lastAutoTable.finalY+16);
+  pdfSave(doc,W,H,'onetrace-promotion-'+String(p.name).replace(/[^a-z0-9]+/gi,'-').toLowerCase().slice(0,40).replace(/-+$/,'')+'-'+TODAY+'.pdf');
+  toast('PDF report saved.');
+ }catch(e){toast('Could not build the PDF. Check your connection and try again.')}
+ finally{btn.disabled=false;btn.innerHTML=old}
 }
 
 /* ---------- events ---------- */
@@ -880,7 +1105,7 @@ const act={
  key:b=>keyIn(b.dataset.k),
  close:()=>{if(FORCEPIN)return;closeSheet()},
  out:()=>signOut(false),
- tab:b=>{tab=b.dataset.t;render();scrollTo(0,0)},
+ tab:b=>{if(b.dataset.t==='promo'&&tab==='promo')PRO=null;tab=b.dataset.t;SEL=null;render();scrollTo(0,0)},
  syncinfo:()=>syncSheet(),
  per:b=>{PER=b.dataset.p;render()},
  anp:b=>{ANP=b.dataset.p;render()},
@@ -899,7 +1124,7 @@ const act={
  remind:b=>{notify('remind');toast('Reminder sent to promoters who have alerts on and have not sent today.')},
  staff:b=>staffSheet(b.dataset.id),
  resetpin:async b=>{const id=b.dataset.id,pin=newPin();if(await run(b,()=>api('ot_reset_pin',{p_token:TOK,p_id:id,p_pin:pin}))!==undefined)staffSheet(id,pin)},
- togglestaff:async b=>{const s=staff(b.dataset.id);await run(b,()=>api('ot_update_staff',{p_token:TOK,p_id:s.id,p_name:null,p_store:null,p_active:!s.active}),s.active?'Account switched off. It can no longer sign in.':'Account switched back on.');closeSheet();after()},
+ togglestaff:async b=>{const s=staff(b.dataset.id);await run(b,()=>api('ot_update_staff',{p_token:TOK,p_id:s.id,p_name:null,p_store:null,p_active:!s.active}),s.active?'Removed. Their past sales stay in the reports.':'Brought back. They can sign in again.');closeSheet();ping();await reboot()},
  movestaff:async b=>{const s=staff(b.dataset.id),st=$('#ss-store').value,nm=($('#ss-name').value||'').trim();await run(b,()=>api('ot_update_staff',{p_token:TOK,p_id:s.id,p_name:nm||null,p_store:st,p_active:null}),'Saved.');await after();staffSheet(s.id)},
  addstaff:()=>addSheet(),
  createstaff:async b=>{const name=($('#np-name').value||'').trim();if(name.length<3){toast('Enter the full name.');return}
@@ -907,7 +1132,7 @@ const act={
   const id=await run(b,()=>api('ot_add_staff',{p_token:TOK,p_name:name,p_store:store,p_pin:pin,p_role:role}));if(!id)return;
   if(role==='promoter'){const prods=S.products.filter(p=>p.c===c&&p.active!==false).sort((a,b)=>b.t-a.t||b.price-a.price).slice(0,5).map(p=>p.id);await run(null,()=>api('ot_assign',{p_token:TOK,p_staff:id,p_products:prods}))}
   await reboot();addSheet({s:{id,name,store,role},pin})},
- setv:b=>{SETV=b.dataset.v;render()},
+ setv:b=>{SETV=b.dataset.v;SEL=null;render()},
  cf:b=>{CF=b.dataset.v;render()},
  raise:()=>{S.staff.filter(s=>s.store===TS&&s.active).forEach(s=>s.prods.forEach(pid=>{const p=prod(pid);if(!p)return;const k=s.id+'|'+pid;const pe=PENDT[k]||(PENDT[k]={});pe.t=Math.ceil((pe.t??todayT(s,p).t)*1.1)}));render();toast('Targets raised 10% on screen. Tap Save changes to apply them.')},
  savet:async b=>{const rows=Object.entries(PENDT).map(([k,v])=>{const [s,p]=k.split('|');return {s,p,t:v.t,q:v.q}});if(!rows.length)return;
@@ -921,6 +1146,35 @@ const act={
  saves:async b=>{const id=b.dataset.id||($('#es-id').value||'').trim().toUpperCase(),name=($('#es-name').value||'').trim();if(!id||!name){toast('Enter a store code and name.');return}
   if(await run(b,()=>api('ot_save_store',{p_token:TOK,p:{id,name,city:($('#es-city').value||'').trim(),active:$('#es-act')?$('#es-act').checked:true}}),'Store saved.')!==undefined){closeSheet();await reboot()}},
  chpin:()=>chpinSheet(false),
+ selstart:b=>{SEL={k:b.dataset.k,ids:new Set()};render()},
+ selend:()=>{SEL=null;render()},
+ selall:b=>{const k=b.dataset.k,all=selIds(k).map(String);if(all.length&&all.every(i=>SEL.ids.has(i)))SEL.ids.clear();else all.forEach(i=>SEL.ids.add(i));render()},
+ tick:b=>{const id=b.dataset.id;if(SEL.ids.has(id))SEL.ids.delete(id);else SEL.ids.add(id);render()},
+ seldel:b=>{if(SEL&&SEL.ids.size)delSheet(SEL.k,[...SEL.ids])},
+ delone:b=>delSheet(b.dataset.k,[b.dataset.id]),
+ dodel:async b=>{const {k,ids}=DELQ||{};if(!k)return;const pin=$('#dl-pin')?$('#dl-pin').value:null;
+  if(ids.length>1&&!/^\d{4,6}$/.test(pin||'')){toast('Enter your PIN to confirm.');return}
+  const fn={staff:'ot_delete_staff',stores:'ot_delete_stores',products:'ot_delete_products',promos:'ot_delete_promos'}[k];
+  const args={p_token:TOK,p_ids:k==='promos'?ids.map(Number):ids,p_pin:pin||null};if(k==='stores')args.p_move_to=$('#dl-move')?$('#dl-move').value:null;
+  const n=await run(b,()=>api(fn,args),n=>`${n} ${n===1?SEL1[k]:SELN[k]} deleted.`);if(n===undefined)return;
+  DELQ=null;SEL=null;closeSheet();if(k==='promos'&&ids.includes(String(PRO)))PRO=null;ping();if(k==='promos'){await reboot()}else await hardReload()},
+ clearsheet:()=>clearSheet(),
+ openpromo:b=>{PRO=+b.dataset.id;tab='promo';SEL=null;render();scrollTo(0,0)},
+ promoback:()=>{PRO=null;render();scrollTo(0,0)},
+ editpromo:b=>promoSheet(b.dataset.id),
+ promopdf:b=>exportPromoPdf(b),
+ promosave:async b=>{const name=($('#pm-name').value||'').trim(),from=$('#pm-from').value,to=$('#pm-to').value;
+  if(!name){toast('Give the promotion a name.');return}if(!from||!to){toast('Pick a start and end date.');return}if(to<from){toast('The end date is before the start date.');return}
+  const stores=$('#pm-allst').checked?[]:[...document.querySelectorAll('[data-pms]:checked')].map(x=>x.dataset.pms);
+  const products=$('#pm-allpr').checked?[]:[...document.querySelectorAll('[data-pmp]:checked')].map(x=>x.dataset.pmp);
+  if(!$('#pm-allst').checked&&!stores.length){toast('Pick at least one store, or tick All stores.');return}
+  if(!$('#pm-allpr').checked&&!products.length){toast('Pick at least one product, or tick All products.');return}
+  const pid=await run(b,()=>api('ot_save_promo',{p_token:TOK,p:{id:b.dataset.id||null,name,descr:($('#pm-desc').value||'').trim(),from,to,stores,products}}),'Promotion saved.');
+  if(pid==null)return;closeSheet();PRO=+pid;tab='promo';ping();await reboot();scrollTo(0,0)},
+ doclear:async b=>{const all=$('#clr-m').value==='all',f=$('#clr-f').value,t=$('#clr-t').value,pin=$('#clr-pin').value;
+  if(!all&&(!f||!t)){toast('Pick both dates.');return}if(!all&&t<f){toast('The end date is before the start date.');return}if(!/^\d{4,6}$/.test(pin)){toast('Enter your PIN to confirm.');return}
+  const n=await run(b,()=>api('ot_clear_sales',{p_token:TOK,p_from:all?null:f,p_to:all?null:t,p_pin:pin}),n=>`Cleared ${num(n)} sales log${n===1?'':'s'}.`);if(n===undefined)return;
+  closeSheet();ping();await hardReload()},
  savepin:async b=>{const o=$('#oldpin').value,a=$('#newpin').value,c=$('#newpin2').value;if(!/^\d{4,6}$/.test(a)){toast('Use 4 to 6 digits.');return}if(a!==c){toast('The two new PINs do not match.');return}
   if(await run(b,()=>api('ot_change_pin',{p_token:TOK,p_old:o,p_new:a}),'PIN changed.')!==undefined){FORCEPIN=false;closeSheet()}},
  push:()=>turnOnPush(),
@@ -955,6 +1209,9 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  const t=e.target;
+ if(t.id==='clr-m'){$('#clr-dates').hidden=t.value==='all';return}
+ if(t.id==='pm-allst'){$('#pm-st').hidden=t.checked;return}
+ if(t.id==='pm-allpr'){$('#pm-pr').hidden=t.checked;return}
  if(t.id==='fs'){FS=t.value;render()}else if(t.id==='fc'){FC=t.value;render()}else if(t.id==='ts'){TS=t.value;render()}
  else if(t.dataset&&t.dataset.as){const [sid,pid]=t.dataset.as.split('|');const s=staff(sid);const list=t.checked?[...new Set([...s.prods,pid])]:s.prods.filter(x=>x!==pid);t.disabled=true;api('ot_assign',{p_token:TOK,p_staff:sid,p_products:list}).then(()=>{s.prods=list;if(t.checked&&!s.tg[pid]){const p=prod(pid);s.tg[pid]={t:p.t,q:p.t+2}}ping();buildToday();toast(t.checked?'Product assigned.':'Product removed from this promoter.')}).catch(e=>{t.checked=!t.checked;toast(e.message)}).finally(()=>{t.disabled=false})}
 });
